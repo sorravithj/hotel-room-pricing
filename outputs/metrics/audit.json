@@ -1,0 +1,124 @@
+{
+  "sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+  "shape": [
+    119390,
+    32
+  ],
+  "dates": {
+    "arrival": [
+      "2015-07-01",
+      "2017-08-31"
+    ],
+    "estimated_entry": [
+      "2013-06-24",
+      "2017-08-31"
+    ],
+    "status": [
+      "2014-10-17",
+      "2017-09-14"
+    ]
+  },
+  "properties": {
+    "City Hotel": 79330,
+    "Resort Hotel": 40060
+  },
+  "status": {
+    "Check-Out": 75166,
+    "Canceled": 43017,
+    "No-Show": 1207
+  },
+  "nulls": {
+    "children": 4,
+    "country": 488,
+    "agent": 16340,
+    "company": 112593
+  },
+  "placeholders": {
+    "NULL": 129421,
+    "NA": 4,
+    "": 0,
+    "Undefined": 1176
+  },
+  "counts": {
+    "extra_exact_copies": [
+      31994,
+      11795
+    ],
+    "all_matching_rows": [
+      40165,
+      16714
+    ],
+    "zero_nights": [
+      715,
+      680
+    ],
+    "zero_guests": [
+      180,
+      155
+    ],
+    "no_adult": [
+      403,
+      294
+    ],
+    "negative_counts": [
+      0,
+      0
+    ],
+    "bad_arrival": [
+      0,
+      0
+    ],
+    "bad_status_date": [
+      0,
+      0
+    ],
+    "status_conflict": [
+      0,
+      0
+    ],
+    "checkout_date_mismatch": [
+      27,
+      27
+    ],
+    "negative_adr": [
+      1,
+      1
+    ],
+    "zero_adr": [
+      1959,
+      1746
+    ],
+    "missing_adr": [
+      0,
+      0
+    ],
+    "outside_IQR_fences": [
+      3793,
+      2324
+    ],
+    "reserved_differs_assigned": [
+      14917,
+      14115
+    ]
+  },
+  "count_order": [
+    "all",
+    "Check-Out"
+  ],
+  "adr": {
+    "count": 119390.0,
+    "mean": 101.8311,
+    "std": 50.5358,
+    "min": -6.38,
+    "1%": 0.0,
+    "25%": 69.29,
+    "50%": 94.575,
+    "75%": 126.0,
+    "99%": 252.0,
+    "max": 5400.0
+  },
+  "adr_fences": [
+    -15.775,
+    211.065
+  ]
+}

@@ -1,0 +1,33 @@
+field,label,inferred_dtype,definition,examples,distinct_nonnull,null_count,null_pct,timing,EDA,testing_and_OLS,prediction,rationale,missing_pct
+hotel,Hotel,str,"Property label, one property per type","Resort Hotel, City Hotel",2,0,0.0,Provisional at entry,Profile,Candidate,Candidate,Site comparison,0.0
+is_canceled,Is Canceled,int64,Cancellation indicator,"0, 1",2,0,0.0,After booking,Profile,Exclude as predictor,Exclude,Cohort and consistency checks,0.0
+lead_time,Lead Time,int64,Days from booking entry to scheduled arrival,"342, 737, 7",479,0,0.0,Provisional at entry,Profile,Candidate,Candidate,Advance purchase,0.0
+arrival_date_year,Arrival Date Year,int64,Scheduled arrival year,"2015, 2016, 2017",3,0,0.0,Provisional at entry,Profile,Candidate,Candidate,Calendar trend,0.0
+arrival_date_month,Arrival Date Month,str,Scheduled arrival month,"July, August, September",12,0,0.0,Provisional at entry,Profile,Candidate,Candidate,Seasonality,0.0
+arrival_date_week_number,Arrival Date Week Number,int64,Scheduled arrival week number,"27, 28, 29",53,0,0.0,Unverified or redundant,Profile,Exclude as predictor,Exclude,Overlaps month and date,0.0
+arrival_date_day_of_month,Arrival Date Day Of Month,int64,Day within scheduled arrival month,"1, 2, 3",31,0,0.0,Provisional at entry,Profile,Candidate,Candidate,Construct arrival date,0.0
+stays_in_weekend_nights,Stays In Weekend Nights,int64,Saturday and Sunday nights booked or stayed,"0, 1, 2",17,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Derive stay length and weekend share,0.0
+stays_in_week_nights,Stays In Week Nights,int64,Monday through Friday nights booked or stayed,"0, 1, 2",35,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Derive stay length,0.0
+adults,Adults,int64,Adult count,"2, 1, 3",14,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Party composition,0.0
+children,Children,float64,Child count,"0.0, 1.0, 2.0",5,4,0.0034,May change,Profile,Candidate,Exclude pending evidence,Party composition,0.0034
+babies,Babies,int64,Baby count,"0, 1, 2",5,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Party composition,0.0
+meal,Meal,str,Meal plan code,"BB, FB, HB",5,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Package mix,0.0
+country,Country,str,Guest origin country code,"PRT, GBR, USA",177,488,0.4087,Unverified or redundant,Profile,Exclude as predictor,Exclude,Missing codes and geographic proxy,0.4087
+market_segment,Market Segment,str,Commercial segment code,"Direct, Corporate, Online TA",8,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Demand mix,0.0
+distribution_channel,Distribution Channel,str,Booking distribution route,"Direct, Corporate, TA/TO",5,0,0.0,May change,Profile,Candidate,Exclude pending evidence,May overlap segment,0.0
+is_repeated_guest,Is Repeated Guest,int64,Guest identified as returning,"0, 1",2,0,0.0,Verify timestamp,Profile,Candidate,Exclude pending evidence,Recognition may change,0.0
+previous_cancellations,Previous Cancellations,int64,Earlier cancellations linked to guest,"0, 1, 2",15,0,0.0,Verify timestamp,Profile,Candidate,Exclude pending evidence,Verify as-of history,0.0
+previous_bookings_not_canceled,Previous Bookings Not Canceled,int64,Earlier noncancelled bookings linked to guest,"0, 1, 2",73,0,0.0,Verify timestamp,Profile,Candidate,Exclude pending evidence,Verify as-of history,0.0
+reserved_room_type,Reserved Room Type,str,Anonymized reserved room code,"C, A, D",10,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Product mix within property,0.0
+assigned_room_type,Assigned Room Type,str,Anonymized allocated room code,"C, A, D",12,0,0.0,Too late,Profile,Exclude as predictor,Exclude,May reflect reassignment,0.0
+booking_changes,Booking Changes,int64,Recorded reservation amendments,"3, 4, 0",21,0,0.0,Too late,Profile,Exclude as predictor,Exclude,Accumulates after entry,0.0
+deposit_type,Deposit Type,str,Deposit classification,"No Deposit, Refundable, Non Refund",3,0,0.0,Unverified or redundant,Profile,Exclude as predictor,Exclude,Payment timing and policy proxy,0.0
+agent,Agent,float64,Anonymized travel agency identifier,"304.0, 240.0, 303.0",333,16340,13.6862,Unverified,Profile,Exclude as predictor,Exclude,"High cardinality, no agency possible",0.0
+company,Company,float64,Anonymized booking or paying company identifier,"110.0, 113.0, 270.0",352,112593,94.3069,Unverified,Profile,Exclude as predictor,Exclude,"High cardinality, no company possible",0.0
+days_in_waiting_list,Days In Waiting List,int64,Days awaiting confirmation,"0, 50, 47",128,0,0.0,Too late,Profile,Exclude as predictor,Exclude,Elapsed after request,0.0
+customer_type,Customer Type,str,Reservation arrangement category,"Transient, Contract, Transient-Party",4,0,0.0,May change,Profile,Candidate,Exclude pending evidence,Contract and group mix,0.0
+adr,Adr,float64,Lodging transaction total divided by stay nights,"0.0, 75.0, 98.0",8879,0,0.0,Response,Profile,Response,Response,Response in unspecified rate units,0.0
+required_car_parking_spaces,Required Car Parking Spaces,int64,Parking spaces requested,"0, 1, 2",5,0,0.0,Unverified or redundant,Profile,Exclude as predictor,Exclude,Request timing uncertain,0.0
+total_of_special_requests,Total Of Special Requests,int64,Number of recorded special requests,"0, 1, 3",6,0,0.0,Unverified or redundant,Profile,Exclude as predictor,Exclude,Requests may accumulate,0.0
+reservation_status,Reservation Status,str,Final booking disposition,"Check-Out, Canceled, No-Show",3,0,0.0,After booking,Profile,Exclude as predictor,Exclude,Define completed stays,0.0
+reservation_status_date,Reservation Status Date,str,Date of final recorded status,"2015-07-01, 2015-07-02, 2015-07-03",926,0,0.0,After booking,Profile,Exclude as predictor,Exclude,Outcome timing only,0.0
