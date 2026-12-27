@@ -1,0 +1,4 @@
+split,ineligible,other_positive,primary
+test,200,8976,13022
+train,1529,28314,48860
+validation,266,6717,11506

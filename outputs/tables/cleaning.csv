@@ -1,0 +1,6 @@
+rule,before,removed,after
+Positive nights,119390,715,118675
+Complete positive party,118675,114,118561
+Nonnegative rate,118561,1,118560
+Positive rate,118560,1165,117395
+Checked out,117395,44007,73388

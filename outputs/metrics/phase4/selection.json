@@ -1,0 +1,21 @@
+{
+  "winner": "Boost squared 9",
+  "score": 25.71235365455774,
+  "rule": "Half mean CV MAE plus half validation MAE",
+  "features": [
+    "hotel",
+    "arrival_month",
+    "arrival_dow",
+    "lead_time"
+  ],
+  "sklearn": "1.10.0",
+  "seed": 42,
+  "n": 95000,
+  "cutoff": "2017-05-01",
+  "last_status": "2017-04-30",
+  "bytes": 42396,
+  "sha256": "922c6d7c73aeb29935b5d27b49acdfcdcef07fce1ef54279ed02f2cc5e6b55fd",
+  "leaderboard": "aac39eb28aeb2c063be1e81145a9da6bdd830c725ab527c40bc36361d63c6001",
+  "training_median": 89.0,
+  "training_mean": 95.56556768421052
+}
