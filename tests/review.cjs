@@ -1,0 +1,21 @@
+﻿const {chromium}=require(process.env.TEMP+'/hotel-phase5-qa/node_modules/playwright-core')
+;(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1100}})
+ await page.goto('http://127.0.0.1:8501')
+ await page.locator('.js-plotly-plot .main-svg').first().waitFor({state:'attached'})
+ await page.waitForTimeout(600)
+ await page.screenshot({path:'outputs/private/overview-review.png'})
+ await page.getByRole('link',{name:/07.*Price simulator/}).click()
+ await page.getByText('192.93',{exact:true}).first().waitFor({state:'attached'})
+ await page.getByText('55.58',{exact:true}).first().waitFor({state:'attached'})
+ console.log('Simulator loaded from navigation',page.url())
+ await page.getByRole('link',{name:/Next.*Recommendations/}).click()
+ await page.getByText('What should the revenue team do first?').first().waitFor({state:'attached'})
+ console.log('Recommendations loaded',page.url())
+ await page.getByRole('link',{name:'Return to Overview'}).click()
+ await page.getByText('The seasonal crossover').first().waitFor({state:'attached'})
+ console.log('Returned',page.url())
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

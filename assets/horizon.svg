@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 185">
+<defs><linearGradient id="sky"><stop stop-color="#d9e8e9"/><stop offset="1" stop-color="#fae2be"/></linearGradient>
+<pattern id="glass" width="24" height="21" patternUnits="userSpaceOnUse"><rect width="15" height="13" fill="#f6deb5"/></pattern>
+<pattern id="shutters" width="42" height="33" patternUnits="userSpaceOnUse"><path fill="#176065" d="M6 30V14a11 11 0 0 1 22 0v16"/></pattern>
+<g id="palm" fill="#10364a"><path d="M0 0Q-3-34 8-85L11-85Q4-41 8 0M9-83Q-21-98-44-65Q-23-76 9-83Q-25-72-15-44Q-10-63 9-83Q16-64 39-56Q34-77 9-83Q40-80 58-66Q50-96 9-83Q41-96 48-111Q16-110 9-83Q0-117-27-110Q-9-99 9-83"/></g></defs>
+<rect width="1440" height="185" rx="14" fill="url(#sky)"/><circle cx="912" cy="69" r="45" fill="#e59e64"/>
+<path fill="#a4c5c4" d="M0 124L136 61 400 117 582 75 674 103 786 93 905 116 1172 46 1440 95V145H0"/>
+<path fill="#729fa3" d="M0 117L418 91 592 121 725 111 908 132 1174 79 1440 112V150H0"/>
+<path fill="#397e82" d="M0 125H1440V171Q1440 185 1426 185H14Q0 185 0 171Z"/>
+<path stroke="#ffdea3" stroke-width="3" d="M862 133h103m-79 10h99m-151 13h83m-20 13h75"/><path stroke="#a1d7cc" stroke-width="2" d="M502 140h111m45 16h80m296-7h64m-653 24h84"/>
+<path fill="#457185" d="M0 146V77H50V55H122V126H340V68H420V96H515V142Z"/>
+<path fill="#153a53" d="M0 159V105H96V39H180V22H230V39H308V90H377V111H448V155Z"/>
+<path fill="url(#glass)" d="M102 147V48H300V147ZM12 112H85V146H12ZM318 113H428V146H318Z"/>
+<path fill="#fff2d6" d="M1070 146V98L1134 62 1200 98V42L1258 13 1318 42V102L1374 72 1440 102V152Z"/>
+<path fill="url(#shutters)" d="M1077 145V102H1437V145ZM1204 45H1313V145H1204Z"/>
+<path fill="#112e46" d="M0 141Q289 131 512 178L610 185H14Q0 185 0 171ZM1001 185Q1195 127 1440 141V171Q1440 185 1426 185Z"/>
+<use href="#palm" transform="translate(1060 168) scale(1.18)"/><use href="#palm" transform="translate(1380 152) scale(.93)"/><use href="#palm" transform="translate(1015 173) scale(.72)"/>
+<path d="M681 43q9-4 17 4q6-9 15-9m-66 20q6-3 12 3q4-6 10-7" fill="none" stroke="#153a53" stroke-width="2"/></svg>
