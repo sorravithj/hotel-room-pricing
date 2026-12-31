@@ -41,6 +41,7 @@ Review and test the diff locally before pushing an approved update to the connec
 
 | Symptom | Check |
 |---|---|
+| Some pages fail after a module moves | If fresh portable tests pass, check logs for stale imports and reboot the existing app from Manage app. Verify all eight pages again. |
 | Module import failure | Confirm the entry point and Python version. Use the adjacent requirements file and inspect the first failing dependency. |
 | Missing summary | Verify tracked outputs/metrics and outputs/tables paths with exact capitalization. Never add private booking records to fix a missing summary. |
 | Model integrity error | Restore the matching trusted pipeline and selection.json together. Do not bypass the hash check. |
