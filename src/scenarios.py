@@ -1,4 +1,4 @@
-﻿"""Scenario calculations shared by notebooks, tests and UI."""
+"""Scenario calculations shared by notebooks, tests and UI."""
 from datetime import date,timedelta
 import json
 from numbers import Integral
@@ -54,7 +54,7 @@ def scenario(model,support,hotel,arrival,lead,nights):
     if nights>14:
         warnings.append('Long stay. A single nightly rate may poorly approximate the total.')
     if arrival>=date(2017,5,1):
-        warnings.append('This arrival is in the later test period. Average estimates fell short by 27.99.')
+        warnings.append('This arrival is in the later test period.')
     return dict(adr=rate,total=rate*nights,benchmark=median,n=n,booking=arrival-timedelta(days=int(lead)),
                 checkout=arrival+timedelta(days=int(nights)),warnings=warnings)
 

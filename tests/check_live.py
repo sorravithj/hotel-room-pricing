@@ -53,7 +53,8 @@ def metrics(nodes):
 
 
 _,nodes=run()
-assert '119,390' in metrics(nodes)
+assert metrics(nodes) == ['119,390','73,388','89.75','36.84']
+assert all(value in str(nodes) for value in ['126.96','30.94','27.99'])
 run(page='preparation')
 _,nodes=run(widget_state={'dictionary':'lead time'})
 assert any(n.get('data',{}).get('row_count')==1 for n in nodes)
@@ -76,7 +77,8 @@ for opt in keys['hypothesis']['props']['options']:
 keys,_=run(page='drivers')
 for opt in keys['terms']['props']['options']:
     run(widget_state={'terms':opt})
-run(page='performance')
+_,nodes=run(page='performance')
+assert '3.37%' in str(nodes) and '36.84' in metrics(nodes)
 keys,nodes=run(page='simulator')
 print(metrics(nodes),keys['dateA'].get('value_schema'),flush=True)
 model=load_model()

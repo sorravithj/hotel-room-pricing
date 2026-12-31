@@ -1,4 +1,4 @@
-﻿# Deployment and verification
+# Deployment and verification
 
 ## Local review
 
@@ -12,21 +12,21 @@ Open [the local deployment preview](http://127.0.0.1:8502/). The entry script re
 
 ## Community Cloud settings
 
-The target is a future public release. Neither the repository nor a live URL is assumed to exist. Use these settings only after the owner approves publication.
+Update the existing [app](https://sorravithj-hotel-room-pricing-deploymentstreamlit-app-4qbz7x.streamlit.app/) from [GitHub](https://github.com/sorravithj/hotel-room-pricing). Keep its URL and the following settings.
 
 | Setting | Value |
 |---|---|
-| Intended GitHub path | `sorravithj/hotel-room-pricing` |
+| GitHub repository | `sorravithj/hotel-room-pricing` |
 | Branch | `main` |
 | Entry point | `deployment/streamlit_app.py` |
 | Python | 3.13 |
 | Runtime dependencies | [deployment/requirements.txt](../deployment/requirements.txt) |
 | Credentials | None for application operation |
 
-1. After publication approval, create the repository, connect the reviewed local history and verify which files were pushed. Do not include hotel_bookings.csv, parquet files, environments, secrets or private prediction logs.
-2. Sign in to [Community Cloud](https://share.streamlit.io/) and authorize access to the intended GitHub account. Select **Create app**, choose the GitHub deployment option and enter the repository, branch and entry point above.
-3. Select Python 3.13 in advanced settings. The entry point has an adjacent dependency file to keep Jupyter and Word tooling out of the application runtime. See the [deployment walkthrough](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [dependency resolution guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
-4. Deploy and inspect the build log. Verify the resulting URL while signed out before linking it from the README, CV or LinkedIn profile. Record the deployed commit and actual URL.
+1. Run the [local checks](LOCAL_REVIEW.md) and inspect `git diff`. Stage only reviewed files. Keep raw bookings, Parquet, environments, secrets and private predictions local.
+2. Run `.\.venv\Scripts\python.exe tests/check_release.py` against the staged file list. Check `git diff --cached --check` and `git diff --cached --stat`.
+3. Commit with `git commit -m "Update pricing analysis and presentation"`, then `git push origin main`. Compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/main`.
+4. Let the existing connected app refresh. Inspect Manage app logs when signed in and verify the public URL in a clean browser. Keep deployment/requirements.txt beside the entry point.
 
 ## Acceptance checks
 

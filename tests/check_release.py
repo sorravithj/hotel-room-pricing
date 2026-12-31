@@ -1,4 +1,4 @@
-﻿"""Validate the Git index without displaying credential matches or reading ignored data."""
+"""Validate the Git index without displaying credential matches or reading ignored data."""
 import csv,hashlib,io,json,re,subprocess,zipfile,zlib
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -48,6 +48,10 @@ for name in names:
         b=json.loads(data)
         assert all(c['execution_count'] and not any(o['output_type']=='error' for o in c['outputs']) for c in b['cells'] if c['cell_type']=='code')
 assert not bad,sorted(set(bad))
+pages=sorted(n for n in names if n.startswith('pages/') and n.endswith('.py'))
+assert len(pages)==8 and 'src/chapters.py' not in names
+for page in pages:
+    assert all(page in (root/path).read_text(encoding='utf8') for path in ['app.py','documentation/LOCAL_REVIEW.md'])
 assert len([n for n in names if n.endswith('.ipynb')])==8
 read=lambda path:(root/path).read_text(encoding='utf-8-sig')
 lock=json.loads(read('outputs/metrics/phase4/selection.json'))
@@ -61,6 +65,6 @@ for row in csv.DictReader(io.StringIO(read('outputs/tables/phase3/hac14.csv'))):
     if row['scenario'].endswith('Aug vs Jan'):
         values.append(f"{float(row['estimate']):.2f}")
 for v in values:
-    assert all(v in doc for doc in [body,read('README.md'),read('src/chapters.py')]),v
+    assert all(v in doc for doc in [body,read('README.md')]),v
 print('PASS',len(names),'files. No flagged patterns. Local Markdown links, document, notebooks, shared results and frozen hashes checked.')
 print('Tracked MiB',round(sum((root/n).stat().st_size for n in names)/1048576,2))

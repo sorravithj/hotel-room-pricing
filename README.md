@@ -1,4 +1,4 @@
-﻿# Hotel Room Pricing
+# Hotel Room Pricing
 
 *Uncovering the Drivers of Hotel Room Pricing Through Statistical Analysis and Machine Learning*
 
@@ -6,7 +6,7 @@
 
 [Full Word report](documentation/Hotel_Room_Pricing_Full_Project_Documentation.docx) · [Eight notebooks](notebooks/) · [Model card](documentation/MODEL_CARD.md) · [Run locally](#run-the-application) · [Deployment guide](documentation/DEPLOYMENT.md)
 
-**Demo availability** — The app runs locally. A public deployment is pending approval.
+[Open the Streamlit app](https://sorravithj-hotel-room-pricing-deploymentstreamlit-app-4qbz7x.streamlit.app/) · [Page-by-page architecture and code walkthrough](documentation/LOCAL_REVIEW.md#application-architecture)
 
 ![Hotel Room Pricing app showing the study population, headline metrics and the seasonal crossover](assets/portfolio/overview.png)
 
@@ -94,7 +94,7 @@ Use [the reproduction guide](documentation/REPRODUCTION.md) for clean setup, exa
 
 | Location | Purpose |
 |---|---|
-| `app.py`, `.streamlit/`, `src/chapters.py` | Navigation, theme and eight callable chapters |
+| `app.py`, `.streamlit/`, `pages/`, `src/streamlit_helpers.py` | Navigation, theme, eight page scripts and shared readers and charts |
 | `src/`, `tests/` | Analysis, notebook builders, simulator logic and checks |
 | `data/`, `models/` | [Dictionary](data/data_dictionary.csv), local research frames and frozen artifacts |
 | `outputs/tables/`, `outputs/metrics/` | Grouped evidence, validation scores and selection record |

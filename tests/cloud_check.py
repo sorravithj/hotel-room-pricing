@@ -1,4 +1,4 @@
-﻿"""Launch a temporary loopback replica with only approved application dependencies."""
+"""Launch a temporary loopback replica with only approved application dependencies."""
 from pathlib import Path
 import tempfile,shutil,socket,subprocess,sys,json,time
 from urllib.request import Request,urlopen
@@ -36,7 +36,7 @@ def exercise(url):
 
 with tempfile.TemporaryDirectory() as tmp:
     dest=Path(tmp)
-    for pattern in ['app.py','src/*.py','deployment/*.py','.streamlit/config.toml','assets/horizon.svg',
+    for pattern in ['app.py','pages/*.py','src/*.py','deployment/*.py','.streamlit/config.toml','assets/horizon.svg',
         'data/data_dictionary.csv','outputs/tables/*.csv','outputs/tables/phase3/*.csv',
         'outputs/metrics/**/*.csv','outputs/metrics/**/*.json','models/adr_pipeline.joblib']:
         for p in root.glob(pattern):

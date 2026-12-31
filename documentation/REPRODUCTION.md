@@ -1,4 +1,4 @@
-﻿# Reproduction and quality assurance
+# Reproduction and quality assurance
 
 ## Choose a review mode
 
@@ -70,3 +70,9 @@ Review the page references, screenshots and figures after rebuilding. To check t
 - tests/check_release.py checks the Git file set, local references, Word structure and shared headline values. It deliberately prints no matching secret content.
 
 The article license, permissions for the combined CSV and rights to the repository code are separate questions. No license for a third party’s redistributed file is inferred.
+
+## Refresh the app after review
+
+Replay writes a separate workspace under `outputs/private/`. Changing the raw CSV alone cannot update the app. Verify the new workspace before promoting a complete, matching set of tables, metrics, dictionary, notebooks and models to the same relative paths. Keep the matching processed Parquet and prediction cache private. Review the frozen sample assertions and study dates before using a different dataset. Reconcile the README, figures and Word report against that run.
+
+For a display-only rebuild with matching private inputs, run `.\.venv\Scripts\python.exe -m src.scenarios` and `.\.venv\Scripts\python.exe src/public_summary.py`. Verify with `.\.venv\Scripts\python.exe tests/check_dynamic.py` and `.\.venv\Scripts\python.exe tests/cloud_check.py`. Follow the [release procedure](DEPLOYMENT.md). See the [reader and cache map](LOCAL_REVIEW.md#application-architecture).
