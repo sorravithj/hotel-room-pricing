@@ -7,7 +7,25 @@ audit, positive, eligible = cohort()
 kpis(('Source rows',f"{audit['shape'][0]:,}"),('Positive-rate bookings',f"{positive:,}"),('Eligible checkouts',f"{eligible:,}"))
 st.write('Use eligible checkouts to study completed stays. Keep eligible cancellations for estimating recorded rates so future cancellation status cannot select the model population.')
 ledger=file('outputs/tables/cleaning.csv')
-table(ledger.rename(columns={'rule':'Sequential rule','before':'Before','removed':'Removed','after':'Remaining'}),'Sequential exclusions from source bookings to eligible checkouts.')
+rule_labels = {
+    'Positive nights': 'Zero-night stays',
+    'Complete positive party': 'Invalid or missing guest counts',
+    'Nonnegative rate': 'Negative ADR',
+    'Positive rate': 'Zero ADR',
+    'Checked out': 'Cancellations and no-shows',
+}
+st.table({
+    'Cleaning rule': [
+        'Original dataset', *ledger['rule'].replace(rule_labels), '**Completed bookings**',
+    ],
+    'Removed': [
+        '—', *ledger['removed'].map('{:,}'.format), f"**{ledger['removed'].sum():,}**",
+    ],
+    'Remaining': [
+        f"{ledger['before'].iloc[0]:,}", *ledger['after'].map('{:,}'.format),
+        f"**{ledger['after'].iloc[-1]:,}**",
+    ],
+}, hide_index=True, alt='Bookings removed at each cleaning step and total completed bookings remaining.')
 with st.expander('Missing values and quality flags',expanded=True):
     counts = audit['counts']
     st.write('Missing values · '+', '.join(f"{k} {v:,} ({v/audit['shape'][0]:.2%})" for k,v in audit['nulls'].items()))
