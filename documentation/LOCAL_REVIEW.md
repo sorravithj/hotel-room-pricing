@@ -92,7 +92,11 @@ Each heading follows the route order in app.py. Import notes give the defining m
 
 `pages/01_business_problem.py` · app.py line 7 · `notebooks/01_business_problem.ipynb`
 
-Notebook 01 reads the audit and explains ADR. The page combines scope, P4 evaluation, P3 hac14.csv and outputs/tables/arrival_month.csv from src/explore.py. It reads assets/horizon.svg and draws monthly means. The pivot compares paired months and names the leader. Cards separate all rows, eligible stays, the development median and held-out MAE. No filters apply.
+Total bookings comes from the row count in `outputs/metrics/audit.json`. Completed bookings uses the final Checked out count in `outputs/tables/cleaning.csv`. Model MAE uses the saved held-out result in `outputs/metrics/phase4/test.json`, checked against `selection.json`.
+
+Run `python src/overview.py` to build only `outputs/tables/arrival_month_all.csv` from `data/processed/explanatory_all.parquet`. Median ADR of completed bookings is the median across individual eligible bookings. The chart pools years by arrival month and hotel, giving each completed booking equal weight. The CSV includes group counts and means plus the overall median and arrival bounds for deployment.
+
+The adjusted executive summary comparisons still use `outputs/tables/phase3/hac14.csv` from the development sample. EDA retains `arrival_month.csv`. The overview feeds neither statistical analysis nor model selection or training.
 
 - `src/rate_estimate.py` → ROOT (L9)
 - `src/advice.py` → bias_text (L26)

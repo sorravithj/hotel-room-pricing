@@ -1,7 +1,8 @@
+from datetime import date
 import streamlit as st
 from src.rate_estimate import ROOT
 from src.advice import bias_text
-from src.streamlit_helpers import P3, cohort, development, evaluation, file, kpis, leaders, lines, scope, seasonal
+from src.streamlit_helpers import P3, cohort, evaluation, file, kpis, leaders, lines, scope, seasonal
 
 
 st.title('Hotel Room Pricing',anchor=False)
@@ -11,15 +12,26 @@ st.subheader('What drives hotel room pricing?',anchor=False)
 st.write('How do property, month and booking mix affect comparisons? Can those patterns estimate later rates?')
 audit, positive, eligible = cohort()
 test = evaluation()['overall'][0]
-kpis(('Source bookings',f"{audit['shape'][0]:,}"),('Eligible checkouts',f"{eligible:,}"),
-     ('Development median',f"{development()['median']:.2f}"),('Test MAE',f"{test['mae']:.2f}"))
+g = file('outputs/tables/arrival_month_all.csv').rename(
+    columns={'hotel':'site','arrival_month':'month','mean':'estimate'})
+if g.n.sum() != eligible:
+    raise ValueError('Completed booking counts disagree in arrival_month_all.csv and cleaning.csv.')
+start = date.fromisoformat(g.first_arrival.iloc[0])
+end = date.fromisoformat(g.last_arrival.iloc[0])
+
+kpis(('Total bookings',f"{audit['shape'][0]:,}"),('Completed bookings',f"{eligible:,}"),
+     ('Median ADR of completed bookings',f"{g.overall_median.iloc[0]:.2f}"),('Model MAE',f"{test['mae']:.2f}"))
 st.caption(' – '.join(audit['dates']['arrival'])+' · ADR is lodging transactions divided by stay nights. Currency is unverified. All rates use source units.')
-g=file('outputs/tables/arrival_month.csv').rename(columns={'hotel':'site','arrival_month':'month','mean':'estimate'})
+
 monthly = g.pivot(index='month', columns='site', values='estimate')
 gap = monthly['Resort Hotel'] - monthly['City Hotel']
-title = 'The seasonal crossover' if gap.min() < 0 < gap.max() else 'Seasonal comparisons'
-lines(g,title,leaders(gap.dropna())+' '+scope()+'.')
+lines(g, 'Mean ADR by arrival month for completed bookings',
+      f'{eligible:,} eligible completed bookings · {start:%B %Y}–{end:%B %Y}. '
+      'Each month combines arrivals across years. '+leaders(gap.dropna()))
+
+
 st.subheader('Executive summary',anchor=False)
+st.caption('Adjusted regression comparisons for season, room type and guest count · '+scope()+'.')
 st.write('**Season by property.** '+seasonal()+' These comparisons describe the observed properties only.')
 gaps = file(P3+'hac14.csv').set_index('scenario').estimate
 st.write(f"**Booking mix.** Adjusted city D minus A · {gaps['City D vs A']:+.2f}. Three versus two guests · {gaps['Three vs two guests']:+.2f}.")
