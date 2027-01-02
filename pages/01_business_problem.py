@@ -5,7 +5,7 @@ from src.advice import bias_text
 from src.streamlit_helpers import P3, cohort, evaluation, file, kpis, leaders, lines, fit, seasonal
 
 
-st.title('Hotel Room Pricing',anchor=False)
+st.title('Overview of Hotel Room Pricing',anchor=False)
 st.write('Uncovering the Drivers of Hotel Room Pricing Through Statistical Analysis and Machine Learning')
 st.image((ROOT/'assets/horizon.svg').read_text(encoding='utf-8-sig'),width='stretch',alt='')
 st.subheader('What drives hotel room pricing?',anchor=False)
