@@ -30,6 +30,8 @@ def run(script):
     subprocess.run([sys.executable,script],check=True)
 
 run('src/audit.py')
+run('src/prepare.py')
+run('src/overview.py')
 for i,p in enumerate(sorted(Path('notebooks').glob('*.ipynb')),1):
     assert p.name.startswith(f'{i:02}_')
     b=nbformat.read(p,as_version=4)

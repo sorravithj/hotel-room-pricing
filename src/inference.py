@@ -1,4 +1,4 @@
-﻿"""Development-only ADR inference. All comparisons are observational."""
+﻿"""Full-period ADR inference. All comparisons are observational."""
 import itertools
 from pathlib import Path
 import numpy as np
@@ -16,8 +16,8 @@ LIMIT = threadpool_limits(limits=1)
  
 
 def sample():
-    d = pd.read_parquet(ROOT/'data/processed/explanatory_train.parquet')
-    assert len(d)==48860 and d.split.eq('train').all() and d.arrival.max()<pd.Timestamp('2017-01-01')
+    d = pd.read_parquet(ROOT/'data/processed/explanatory_all.parquet')
+    assert d.index.is_unique and d.reservation_status.eq('Check-Out').all() and d.adr.gt(0).all()
     d['site'] = d.hotel.str.split().str[0]
     d['room'] = d.reserved_room_type
     d['supported'] = d.groupby(['site','room']).adr.transform('size').ge(30)

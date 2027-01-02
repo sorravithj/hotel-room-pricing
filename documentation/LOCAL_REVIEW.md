@@ -13,7 +13,7 @@ Stop a foreground instance with Ctrl+C. The initial review instance runs in the 
 ## Suggested walkthrough
 
 1. Review the crossover in July and August on the overview. Explore missingness and check the dictionary for lead time.
-2. [Filter development bookings](http://127.0.0.1:8501/patterns) by hotel and month. Try January and summer together to check empty results. Reset the controls. Later chapters retain their own fixed samples.
+2. [Filter completed bookings](http://127.0.0.1:8501/patterns) by hotel and month. Try January and summer together to check empty results. Reset the controls. Later chapters retain their own fixed samples.
 3. Compare mean differences with the adjusted results. Investigate the interaction and why guest mix changes the comparison.
 4. Review the May–August 2017 prediction errors. Earlier training data contain seasonal patterns but underestimate later high prices.
 5. [Compare two stays](http://127.0.0.1:8501/simulator). The example uses Monday arrivals in January and August 2016 at the resort with 30 days of notice. Change only the number of nights to verify that the accommodation total changes while the nightly estimate stays fixed. The total uses full precision. Currency remains unverified.
@@ -43,7 +43,7 @@ app.py → st.Page × 8 → st.navigation → active.run() → one pages/*.py
 pages/*.py ── import → src/streamlit_helpers.py → read CSV / JSON / Parquet
 
 hotel_bookings.csv → src/audit.py → audit.json + dictionary
-notebooks 02–05 → prepare / explore / inference / regression → tables
+src/prepare.py → explanatory_all.parquet → notebooks 02–05 → full-period tables
 notebook 06 → learning (train and freeze) → adr_pipeline.joblib
             → holdout (locked evaluation) → test.json + private predictions
 notebook 07 → scenarios.build → display.json ← read by pages 06–07
@@ -79,7 +79,7 @@ Lines 122 onward build bordered metrics with kpis, DataFrames with table and Plo
 
 Paths below are relative to the project. Each reader uses these producers.
 
-- **Scope** uses `outputs/metrics/audit.json` and `data/data_dictionary.csv` from `src/audit.py`, `outputs/tables/cleaning.csv` and `outputs/tables/sensitivity.csv` from `src/prepare.py` prepare, and validation dates from windows.csv. The Primary row is the development cohort.
+- **Scope** comes from `arrival_month_all.csv`, built from all eligible completed bookings. The audit and cleaning ledger reconcile the totals. Split counts, prediction windows and the selection manifest supply the public prediction rows.
 - **P3** means `outputs/tables/phase3/`. `src/inference.py` run_tests saves statistical comparisons. `src/regression.py` regress produces model comparisons, diagnostics, coefficients, profiles and HAC contrasts.
 - **P4** means `outputs/metrics/phase4/`. `src/learning.py` provides windows.csv, leaderboard.csv, importance.csv and selection.json through notebook 06. `src/holdout.py` provides test.json. Evaluation always uses the test file with selection.json. Validation ranks candidates before test results are opened.
 - **Display** means `outputs/metrics/phase5/display.json` from `src/scenarios.py` build. It contains scatter bins, error counts and training support. Display checks also use P4 evaluation.
@@ -96,11 +96,11 @@ Total bookings comes from the row count in `outputs/metrics/audit.json`. Complet
 
 Run `python src/overview.py` to build only `outputs/tables/arrival_month_all.csv` from `data/processed/explanatory_all.parquet`. Median ADR of completed bookings is the median across individual eligible bookings. The chart pools years by arrival month and hotel, giving each completed booking equal weight. The CSV includes group counts and means plus the overall median and arrival bounds for deployment.
 
-The adjusted executive summary comparisons still use `outputs/tables/phase3/hac14.csv` from the development sample. EDA retains `arrival_month.csv`. The overview feeds neither statistical analysis nor model selection or training.
+The adjusted executive summary uses `outputs/tables/phase3/hac14.csv` for supported rooms across the same period. The full-period results do not feed model selection or training.
 
 - `src/rate_estimate.py` → ROOT (L9)
 - `src/advice.py` → bias_text (L26)
-- `src/streamlit_helpers.py` → P3 (L24), cohort (L12), development (L15), evaluation (L13), file (L17), kpis (L14), leaders (L21), lines (L21), scope (L21), seasonal (L23)
+- `src/streamlit_helpers.py` → P3 (L24), cohort (L12), completed_summary (L15), evaluation (L13), file (L17), kpis (L14), leaders (L21), lines (L21), scope (L21), seasonal (L23)
 
 ```python
 test = evaluation()['overall'][0]
@@ -110,7 +110,7 @@ test = evaluation()['overall'][0]
 
 `pages/02_data_preparation.py` · app.py line 8 · `notebooks/02_data_preparation.ipynb`
 
-Notebook 02 runs prepare. Scope files and P4 selection.json supply ledger cards, missing percentages and split dates. Expanders explain exclusions and sensitivity. Search narrows dictionary rows without changing the cohorts.
+Notebook 02 verifies saved preparation outputs and writes completed_sensitivity.csv. The page reads the audit, cleaning ledger, dictionary and split information through src/preparation_tables.py and src/streamlit_helpers.py.
 
 - `src/streamlit_helpers.py` → P4 (L18), cohort (L6), file (L9), kpis (L7), scope (L19), table (L10)
 
@@ -122,7 +122,7 @@ subset=dictionary[dictionary[['field','label','definition']].apply(lambda c:c.st
 
 `pages/03_exploratory_data_analysis.py` · app.py line 9 · `notebooks/03_exploratory_data_analysis.ipynb`
 
-Notebook 03 uses src/explore.py for summaries and exhibits. Scope labels stay fixed. patterns reads data/processed/explanatory_train.parquet from prepare when present. Filters recompute cards, monthly lines, bars and a histogram. Reset clears the mask. Otherwise outputs/metrics/phase6/explorer.json from src/public_summary.py supplies grouped bars and a table for the chosen property and field.
+Notebook 03 uses src/explore.py for summaries and exhibits. Scope labels stay fixed. patterns reads data/processed/explanatory_all.parquet from prepare when present. Filters recompute cards, monthly lines, bars and a histogram. Reset clears the mask. Otherwise outputs/metrics/phase6/explorer.json from src/public_summary.py supplies grouped bars and a table for the chosen property and field.
 
 - `src/rate_estimate.py` → ROOT (L22)
 - `src/streamlit_helpers.py` → M (L30), SEA (L31), chart (L34), file (L23), kpis (L55), lines (L60), observations (L39), scope (L21), table (L36)
@@ -147,9 +147,9 @@ decision = 'reject' if joint.holm < .05 else 'do not reject'
 
 `pages/05_multiple_linear_regression.py` · app.py line 11 · `notebooks/05_multiple_linear_regression.ipynb`
 
-Notebook 05 runs regress. P3 model_comparison.csv, diagnostics.csv, cluster.csv, hac14.csv, profile.csv, coefficients.csv and residual_bins.csv supply fit cards, adjusted lines, intervals and residual spread. Primary sensitivity count minus regression n gives exclusions. The radio button filters coefficient prefixes without changing the fit.
+Notebook 05 runs regress. P3 model_comparison.csv, diagnostics.csv, cluster.csv, hac14.csv, profile.csv, coefficients.csv and residual_bins.csv supply fit cards, adjusted lines, intervals and residual spread. Completed booking count minus regression n gives exclusions. The radio button filters coefficient prefixes without changing the fit.
 
-- `src/streamlit_helpers.py` → P3 (L8), chart (L27), development (L9), file (L8), fit (L7), forest (L16), kpis (L13), lines (L14), probs (L23), seasonal (L14), table (L23)
+- `src/streamlit_helpers.py` → P3 (L8), chart (L27), completed_summary (L9), file (L8), fit (L7), forest (L16), kpis (L13), lines (L14), probs (L23), seasonal (L14), table (L23)
 
 ```python
 reg = fit()

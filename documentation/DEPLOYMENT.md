@@ -30,7 +30,7 @@ Update the existing [app](https://sorravithj-hotel-room-pricing-deploymentstream
 
 ## Acceptance checks
 
-- Navigate all eight chapters at desktop and phone widths. Confirm the introduction shows 119,390 source bookings, the regression page uses 48,850 rows and model evaluation covers 21,998 later bookings.
+- Navigate all eight chapters at desktop and phone widths. Confirm the introduction shows 119,390 source bookings, the regression count matches model_comparison.csv and model evaluation covers 21,998 later bookings.
 - Step 3 should show the aggregate mode notice without private data. Change property and grouping. The published explorer suppresses property groups below 30. Static statistical tables use their own methodological criteria.
 - Confirm that Step 7 gives 55.58 and 192.93 for the default scenarios. Change only nights to check that nightly ADR is stable. Check the error warning and an out-of-range lead combination.
 - Confirm the six action areas load and the return link reaches the overview.

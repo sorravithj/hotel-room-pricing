@@ -1,12 +1,12 @@
 import streamlit as st
 import plotly.graph_objects as go
-from src.streamlit_helpers import P3, chart, development, file, fit, forest, kpis, lines, probs, seasonal, table
+from src.streamlit_helpers import P3, chart, completed_summary, file, fit, forest, kpis, lines, probs, seasonal, table
 
 
 st.title('Which differences survive adjustment?',anchor=False)
 reg = fit()
 diag = file(P3+'diagnostics.csv').iloc[0]
-st.caption(f"{reg.n:,.0f} development checkouts · {development()['count']-reg.n:,.0f} sparse room observations excluded · Fixed regression")
+st.caption(f"{reg.n:,.0f} completed bookings · {completed_summary()[2]-reg.n:,.0f} sparse room observations excluded · Fixed regression")
 raw = file(P3+'cluster.csv').set_index('question').loc['Returning minus other','estimate']
 adjusted = file(P3+'hac14.csv').set_index('scenario').loc['Returning vs other','estimate']
 st.write(f"Returning minus other guests · {raw:+.2f} before adjustment and {adjusted:+.2f} after. Unmeasured contract terms may still matter.")
@@ -29,4 +29,4 @@ with st.expander('Model fit and diagnostic checks'):
         return "< 0.0001" if value < .0001 else f"= {value:.4f}"
 
     st.write(f"Unequal variance test p {probability(diag.BP_p)}. RESET p {probability(diag.RESET_p)}. Maximum VIF · {diag.max_vif:.2f}. Retained Cook flags · {diag.cook_flags:,.0f}. Negative fits · {diag.negative_fits:,.0f}. Use this equation for explanation only.")
-st.write('Historical fit cannot establish future accuracy. The next chapter uses later arrivals to test a separate model.')
+st.write('Historical fit cannot establish future accuracy. The next chapter reports a separate prediction study frozen before this full-period analysis.')

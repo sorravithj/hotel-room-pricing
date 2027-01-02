@@ -2,7 +2,7 @@ from datetime import date
 import streamlit as st
 from src.rate_estimate import ROOT
 from src.advice import bias_text
-from src.streamlit_helpers import P3, cohort, evaluation, file, kpis, leaders, lines, scope, seasonal
+from src.streamlit_helpers import P3, cohort, evaluation, file, kpis, leaders, lines, fit, seasonal
 
 
 st.title('Hotel Room Pricing',anchor=False)
@@ -34,20 +34,20 @@ lines(g, 'Mean ADR by arrival month for completed bookings',
 
 
 st.subheader('Executive summary',anchor=False)
-st.caption('Adjusted regression comparisons for season, room type and guest count · '+scope()+'.')
+st.caption(f'Adjusted comparisons use {fit().n:,.0f} completed bookings in room categories with at least 30 stays per property, {start:%B %Y}–{end:%B %Y}.')
 
-st.write('**Season affects price:** '+seasonal()+' These comparisons describe the observed properties only.')
+st.write('**Seasonal differences:** '+seasonal()+' These comparisons describe the observed properties only.')
 
 gaps = file(P3+'hac14.csv').set_index('scenario').estimate
 
 st.write(
-    "**Room type and number of guests also affect prices:** "
+    "**Room and guest comparisons:** "
     f"room D costs {gaps['City D vs A']:.2f} more than room A at the City Hotel. "
     f"A booking for three guests costs {gaps['Three vs two guests']:.2f} more than one for two guests."
 )
 
 st.write(
     "**Model performance:** "
-    f"The model underpredicted room rates for May–August 2017 "
-    f"with a mean absolute error (MAE) of {test['mae']:.2f} units."
+    f"{bias_text(test['bias'])} "
+    f"Mean absolute error (MAE) was {test['mae']:.2f} units."
 )

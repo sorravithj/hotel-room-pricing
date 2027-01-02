@@ -74,7 +74,7 @@ with st.expander('Feature engineering and dataset splitting'):
 
     st.markdown('**2. Dataset splitting**')
     st.table(dataset_splits(), hide_index=True, alt='Arrival periods, booking counts and purpose of each dataset.')
-    st.write('Statistical analysis uses historical completed bookings, while machine learning includes all eligible bookings, including cancellations and no-shows.')
+    st.write('Statistical analysis uses completed bookings, while machine learning includes all eligible bookings, including cancellations and no-shows.')
     st.write('We use the final reservation status date to estimate when the recorded ADR became available for model training.')
 
     st.markdown('**3. Machine learning inputs**')
@@ -87,4 +87,4 @@ query=st.text_input('Search names or definitions',key='dictionary',placeholder='
 subset=dictionary[dictionary[['field','label','definition']].apply(lambda c:c.str.contains(query.strip(),case=False,regex=False)).any(axis=1)]
 st.caption(f'{len(subset)} of {len(dictionary)} fields · Scroll across for analytical roles and timing.')
 table(subset,'Source field definitions, missing percentages and analytical roles.',340)
-st.write('The next chapter uses historical completed bookings for every chart.')
+st.write('The next chapter uses completed bookings for every chart.')

@@ -16,8 +16,8 @@ All analytical choices below are proposals. No observations have been removed.
 
 | Decision | Evidence and alternative | Limitation |
 |---|---|---|
-| Use positive-rate checkouts with known positive guest and night totals | Including eligible zero-rate stays changes the development mean from 96.97 to 95.51. | Payment is unverified. |
-| Keep exact repeats and extreme positives | One row per pattern gives 98.90. Excluding above the development 99th percentile gives 95.24. | The same group can contribute correlated rows. |
+| Use positive-rate checkouts with positive guest and night totals | Use the full period for retrospective analysis after freezing the prediction study. | Payment is unverified. |
+| Keep exact repeats and extreme positives | Compare distinct patterns and upper-tail sensitivity in completed_sensitivity.csv. | The same group can contribute correlated rows. |
 | Reserve January–April 2017 for validation and May–August for testing | Whole arrival months separate 77,174 training, 18,223 validation and 21,998 test bookings. Entry values may have changed. | Test share is about 18.7%. Windows differ by season. Check label availability in each fold. |
 | Target positive recorded ADR at arrival | Retain cancellations for prediction and exclude status from inputs. The canceled 5,400 observation affects training risk. | This cannot recover the initial quote. |
 | Limit sparse displays | Room and guest bars require 30 observations. Smoothing uses points with at least ten. Full tables retain all levels. | Small groups need separate review. |
@@ -27,11 +27,11 @@ All analytical choices below are proposals. No observations have been removed.
 
 | Decision | Basis and alternative | Remaining limitation |
 |---|---|---|
-| Restrict room tests and OLS to site codes with at least 30 records | Excludes City C (5), resort B (1) and L (4). Pooling would invent a shared product. | Results apply only to supported codes. |
+| Restrict room tests and OLS to site codes with at least 30 records | Notebook 04 lists unsupported codes and their counts. Pooling would invent a shared product. | Results apply only to supported codes. |
 | Use Welch comparisons, date-clustered joint tests and Holm follow-ups | Spreads differ and dates repeat. Independent Games–Howell comparisons cannot account for date clustering. | Discovery and testing share data. Within-family correction cannot undo exploratory selection. |
 | Retain property-specific monthly terms and nonlinear timing | Fit improves over additive and raw timing alternatives on the same rows. Avoid stepwise p-value selection. | Reference coding inflates the property VIF. Interpret combined scenarios. |
-| Use 14-lag daily covariance as a sensitivity check | Lag-one daily residual correlation is 0.68. Date-only and weekly estimates provide comparisons. | Two weeks do not capture all temporal shocks. |
-| Fit distribution route separately and check family overlap | Segment and route overlap. Matched comparisons over 150 three-person cells show −8.12, while four-person support is weak. | Comparisons remain observational. |
+| Use 14-lag daily covariance as a sensitivity check | Daily residuals remain correlated. Date-only and weekly estimates provide comparisons. | Two weeks do not capture all temporal shocks. |
+| Fit distribution route separately and check family overlap | Segment and route overlap. See overlap.csv for matched differences by guest count. Four-person support is weak. | Comparisons remain observational. |
 | Preserve the explanatory equation as JSON | Reconstruct coefficients and covariance without serializing booking records. | Residual misspecification prevents using it directly for pricing. |
 
 ## Phase 4 · machine learning

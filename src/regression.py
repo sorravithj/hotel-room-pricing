@@ -17,7 +17,7 @@ def design(d,stage=3):
     if stage==0:
         return x
     add(d.month,'Month','01')
-    x['Year 2015'] = d.arrival_date_year.eq(2015).astype(float)
+    add(d.arrival_date_year.astype(str),'Year','2016')
     for site in ['City','Resort']:
         add(d.room.where(d.site==site,'A'),site+' room','A')
     add(d.guests.clip(upper=4).astype(int).astype(str),'Guests','2')
@@ -55,7 +55,6 @@ def estimates(m):
 
 def regress(data):
     d = data[data.supported].copy()
-    assert len(d)==48850
     comparison = []
     for stage,label in enumerate(['Property','Additive','Monthly interaction','Flexible timing']):
         x = design(d,stage)

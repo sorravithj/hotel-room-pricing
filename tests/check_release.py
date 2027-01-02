@@ -18,19 +18,20 @@ for name in names:
     p=root/name
     assert not name.startswith(('outputs/private/','.venv/','.appenv/')) and p.name not in ('hotel_bookings.csv','secrets.toml','.env')
     assert p.suffix not in ('.parquet','.pem','.key') and p.stat().st_size<50_000_000
-    data=p.read_bytes()
+    data=subprocess.check_output(['git','show',':'+name],cwd=root) if name.endswith('.docx') else p.read_bytes()
     if name.endswith('.docx'):
-        with zipfile.ZipFile(p) as package:
+        with zipfile.ZipFile(io.BytesIO(data)) as package:
             assert package.testzip() is None
             for item in package.namelist():
                 if item.endswith(('.xml','.rels')):
                     inspect_bytes(name,package.read(item))
             doc=ET.fromstring(package.read('word/document.xml'))
-            assert len(doc.findall('.//{*}tbl'))==22 and len(doc.findall('.//{*}drawing'))==12
-            body=' '.join(doc.itertext())
-            assert all('STEP '+str(i) in body for i in range(1,9))
-            assert all('Table '+str(i)+'.' in body for i in range(1,23))
-            assert all('Figure '+str(i)+'.' in body for i in range(1,13))
+            if p.name=='Hotel_Room_Pricing_Full_Project_Documentation.docx':
+                assert len(doc.findall('.//{*}tbl'))==22 and len(doc.findall('.//{*}drawing'))==12
+                body=' '.join(doc.itertext())
+                assert all('STEP '+str(i) in body for i in range(1,9))
+                assert all('Table '+str(i)+'.' in body for i in range(1,23))
+                assert all('Figure '+str(i)+'.' in body for i in range(1,13))
             links=ET.fromstring(package.read('word/_rels/document.xml.rels'))
             assert all(x.attrib['Target'].startswith('https://') for x in links if x.attrib.get('TargetMode')=='External')
     elif name.endswith('.joblib'):

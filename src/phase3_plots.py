@@ -76,13 +76,13 @@ def model_plots(t,r):
     return charts
 
 
-def publish(step,plots,stories):
+def publish(step,plots,stories,d):
     parts=['''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hotel Room Pricing · Evidence</title>
     <style>body{background:#edf3f4;color:#19344a;margin:3% auto;max-width:1050px;font:17px/1.55 system-ui}
     header,section{padding:4%;background:white;margin:1em;border-radius:14px}header{background:#19344a;color:white}
     small{font-weight:bold;color:#007971}h1,h2{line-height:1.2}</style>
-    <header>HOTEL ROOM PRICING &nbsp; / &nbsp; JUL 2015 – DEC 2016<h1>'''+step+'''</h1>
+    <header>HOTEL ROOM PRICING &nbsp; / &nbsp; '''+f'{d.arrival.min():%b %Y} – {d.arrival.max():%b %Y}'+'''<h1>'''+step+'''</h1>
     Positive-rate checkouts at two properties. ADR is in source units per night.
     Intervals show pointwise 95% uncertainty unless labeled otherwise. All comparisons are observational.</header>''',
     '<script>'+get_plotlyjs()+'</script>']

@@ -1,5 +1,6 @@
 ﻿"""Generate and execute the review notebooks without fitting or test rescoring."""
 from pathlib import Path
+import sys
 import nbformat as nb
 from nbclient import NotebookClient
 
@@ -36,6 +37,8 @@ print('Python',sys.version.split()[0], 'pandas',pd.__version__)""")
 def finish(name):
     book=nb.v4.new_notebook(cells=cells.copy(),metadata={'kernelspec':dict(name='python3',display_name='Python 3',language='python')})
     cells.clear()
+    if len(sys.argv)>1 and name[:2] not in sys.argv[1:]:
+        return
     NotebookClient(book,kernel_name='python3',timeout=180,record_timing=False).execute(cwd=str(ROOT/'notebooks'))
     nb.validate(book)
     nb.write(book,ROOT/'notebooks'/(name+'.ipynb'))
@@ -126,10 +129,11 @@ display(g[['estimate','lo','hi','decision']].round(2))
 fig=go.Figure(go.Scatter(y=g.index,x=g.estimate,mode='markers',marker_color='#007369',
                          error_x=dict(array=g.hi-g.estimate)))
 fig.add_vline(x=0,line_dash='dot',line_color='#B25323')
-fig.update_layout(title='Adjusted booking comparisons · 48,850 completed stays',template='plotly_white',
+n=pd.read_csv(data/'tables/phase3/model_comparison.csv').n.iloc[-1]
+fig.update_layout(title=f'Adjusted booking comparisons · {n:,.0f} completed stays',template='plotly_white',
                   xaxis_title='Difference in ADR',yaxis_autorange='reversed',height=460)
 fig.show()""")
-md("""The August–January gap is 126.96 at the resort and 30.94 in the city. Prioritize property-specific seasonal reviews. D versus A is positive at both properties. Confirm the physical room mapping before comparing offers. Direct versus Online TA spans zero. A decision on distribution spending needs channel costs. Returning-guest differences are much smaller after adjustment. Avoid assuming a loyalty discount caused the raw gap.
+md("""Compare seasonal gaps separately by property. The action register below interprets these full-period results. The prediction study was locked before this review.
 
 ## 8.3 Can a model safely automate pricing?
 Read the previously scored comparison, without new test predictions. Compare the frozen estimator with a property-month median. Mean absolute error is the average size of a miss. Bias measures the average signed estimate minus observation.""")

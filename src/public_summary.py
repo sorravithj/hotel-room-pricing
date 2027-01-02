@@ -1,12 +1,11 @@
-﻿"""Aggregate local development bookings for the data-minimized portfolio view."""
+﻿"""Aggregate completed bookings for the data-minimized portfolio view."""
 from pathlib import Path
 import json,pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 
 
 def build():
-    d=pd.read_parquet(ROOT/'data/processed/explanatory_train.parquet')
-    assert len(d)==48860 and d.arrival.max()<pd.Timestamp('2017-01-01')
+    d=pd.read_parquet(ROOT/'data/processed/explanatory_all.parquet')
     items={}
     for field in ['arrival_date_year','arrival_month','season','reserved_room_type','market_segment',
                   'customer_type','lead_band','stay_band','weekend_band','meal_group','is_repeated_guest']:

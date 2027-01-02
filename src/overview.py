@@ -1,4 +1,4 @@
-"""Build the descriptive overview independently of development analyses."""
+"""Build the descriptive overview for all eligible completed bookings."""
 import pandas as pd
 from prepare import DATA, TABLE
 

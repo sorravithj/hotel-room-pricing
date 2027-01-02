@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
 from src.rate_estimate import ROOT
-from src.streamlit_helpers import M, SEA, chart, file, kpis, lines, observations, scope, table
+from src.streamlit_helpers import COMPLETED, M, SEA, chart, file, kpis, lines, observations, scope, table
 
 
 FILTERS={'hotel':'Hotel type','arrival_date_year':'Arrival year','arrival_month':'Arrival month','season':'Season',
@@ -19,7 +19,7 @@ def reset():
 def patterns():
     st.title('Where do rates diverge?',anchor=False)
     st.caption(scope()+' · Filters apply here only. Calendar years have unequal coverage.')
-    if not (ROOT/'data/processed/explanatory_train.parquet').is_file():
+    if not (ROOT/COMPLETED).is_file():
         summary=file('outputs/metrics/phase6/explorer.json')
         st.info('Aggregate view. Compare one characteristic at a time within a property. Groups below 30 bookings are omitted. The local research version supports combined filters.')
         hotel=st.selectbox('Hotel type',['City Hotel','Resort Hotel'],key='summary_site')
@@ -34,7 +34,7 @@ def patterns():
         chart(fig,hotel+' by '+FILTERS[field].lower(),FILTERS[field],'Mean ADR',
               f"Displayed group averages range from {a['mean'].min():.2f} to {a['mean'].max():.2f}. Differences can reflect the mix of bookings.")
         table(a.round(2),'Booking counts, means and medians for the selected groups.')
-        st.write('The next chapter tests differences in the full development sample.')
+        st.write('The next chapter tests differences in the full set of completed bookings.')
         return
     d=observations()
     mask=pd.Series(True,index=d.index)
@@ -65,7 +65,7 @@ def patterns():
     chart(fig,'Average nightly rate by '+FILTERS.get(field,'guest count').lower(),'Mean ADR','',
           f"Displayed group means range from {a['mean'].min():.2f} to {a['mean'].max():.2f}. Counts vary from {a['size'].min():,} to {a['size'].max():,}. Small groups can be misleading.")
     n,e=np.histogram(s.adr,bins=30)
-    chart(go.Figure(go.Bar(x=(e[1:]+e[:-1])/2,y=n)),'Rate distribution','ADR bin midpoint','Bookings',f"The middle half of selected rates falls between {s.adr.quantile(.25):.2f} and {s.adr.quantile(.75):.2f}. Next, review uncertainty for the original development cohort.")
+    chart(go.Figure(go.Bar(x=(e[1:]+e[:-1])/2,y=n)),'Rate distribution','ADR bin midpoint','Bookings',f"The middle half of selected rates falls between {s.adr.quantile(.25):.2f} and {s.adr.quantile(.75):.2f}. Next, review uncertainty for the full set of completed bookings.")
 
 
 

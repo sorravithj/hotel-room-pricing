@@ -11,7 +11,8 @@ sys.path.insert(0,str(root/'src'))
 from regression import design, sample, OUT
 read = lambda key:pd.read_csv(OUT/(key+'.csv'))
 d = sample()
-assert d.arrival.dt.year.max()==2016
+assert len(d)==pd.read_csv(OUT.parent/'cleaning.csv').after.iloc[-1]
+assert d.arrival.nunique()==read('diagnostics').clusters.iloc[0]
 for k,charts in [('04',5),('05',5)]:
     path, = (root/'notebooks').glob(k+'_*.ipynb')
     b = nbformat.read(path,as_version=4)
@@ -31,14 +32,15 @@ for name in ['primary','variance','cluster','posthoc','months','correlations','b
     assert tab.decision.eq('Reject').equals(tab.holm.lt(.05))
 groups=d.groupby(['arrival_month','site']).adr.mean().unstack()
 assert np.allclose(groups.Resort-groups.City,read('months').estimate)
-assert len(read('posthoc'))==57 and (read('posthoc').holm<.05).sum()==54
+levels=read('groups').groupby('question').size()
+assert len(read('posthoc'))==sum(k*(k-1)//2 for k in levels if k>2)
 for i,key in enumerate([d.site=='City',d.is_repeated_guest==1,d.family]):
     a,b=d.loc[key,'adr'],d.loc[~key,'adr']
     t=(a.mean()-b.mean())/np.sqrt(a.var()/len(a)+b.var()/len(b))
     assert np.isclose(t,read('primary').statistic.iloc[i])
     assert np.isclose(a.mean()-b.mean(),read('cluster').estimate.iloc[i])
 s=d[d.supported]
-assert len(s)==48850
+assert len(s)==read('model_comparison').n.iloc[-1]
 m=json.loads((root/'models/explanatory_ols.json').read_text())
 x=design(s)
 assert ['const',*x.columns]==m['columns']
@@ -51,7 +53,7 @@ n,k=X.shape
 assert np.isclose(e@e,read('anova').SS.iloc[1])
 assert np.isclose(1-e@e/np.sum((y-y.mean())**2),read('model_comparison').r2.iloc[-1])
 assert np.allclose(read('coefficients').estimate,b)
-assert (X@b<0).sum()==8
+assert (X@b<0).sum()==read('diagnostics').negative_fits.iloc[0]
 # Reconstruct date-cluster and 14-day Bartlett sandwich matrices from scores.
 daily=pd.DataFrame(X*e[:,None]).groupby(s.arrival.to_numpy()).sum().to_numpy()
 bread=np.linalg.inv(X.T@X)
@@ -66,6 +68,6 @@ w=np.array([c in ('Month 08','Resort month 08') for c in m['columns']],float)
 row=read('hac14').set_index('scenario').loc['Resort Aug vs Jan']
 assert np.isclose(w@b,row.estimate)
 assert np.isclose(w@np.array(m['daily_hac14'])@w,row.se**2)
-assert np.isclose(row.hi,row.estimate+stats.t.ppf(.975,549)*row.se)
+assert np.isclose(row.hi,row.estimate+stats.t.ppf(.975,len(daily)-1)*row.se)
 assert np.allclose(read('robustness').query("variant=='Primary'").estimate,read('scenarios').estimate)
 print('PASS: Holm, Welch, monthly contrasts, model reload, least squares, sums of squares, clustered and serial covariance, confidence interval')

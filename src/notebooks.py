@@ -65,7 +65,7 @@ assert outcomes.sum()==audit['shape'][0]
 display(outcomes.to_frame().assign(percent=(100*outcomes/outcomes.sum()).round(2)))
 fig = go.Figure(go.Bar(x=outcomes.index,y=outcomes.values,marker_color=['#007974','#18334b','#ba521d']))
 fig.update_layout(title='Which bookings reached checkout?',yaxis_title='Bookings',template='plotly_white').show()""")
-md("""Only 75,166 of 119,390 bookings reached checkout. Quoted terms for canceled bookings need separate treatment because they do not establish realized lodging revenue. Checkout is itself a selection event and does not prove payment.
+md("""Use all eligible completed bookings across the recorded period for analysis. The prediction study was frozen separately before the full-period review. Quoted terms for canceled bookings need separate treatment because they do not establish realized lodging revenue. Checkout is itself a selection event and does not prove payment.
 
 ## 1.3 What can each analysis answer?
 | Lens | Question | Evidence and decision |
@@ -96,48 +96,60 @@ dictionary = pd.read_csv(ROOT/'data/data_dictionary.csv')
 display(dictionary[['field','inferred_dtype','distinct_nonnull','null_count','missing_pct','timing']])
 print('Rows',len(d),'· additional exact matches',d.extra_copy.sum())
 display(d.loc[d.split.eq('train')].nlargest(1,'adr')[['adr','reservation_status','nights']])""")
-md("""The 31,994 additional exact matches lack a unique booking key. Group bookings can legitimately repeat. The extreme 5,400 development rate belongs to a canceled booking. It remains flagged for future model sensitivity. Agency and company NULL codes indicate no intermediary. Country remains unknown where missing. Unknown child counts propagate to party totals. Keep original meal codes alongside an SC grouping that includes Undefined.
+md("""The source contains repeated patterns. Group bookings can legitimately repeat. Agency and company NULL codes indicate no intermediary. Country remains unknown where missing. Unknown child counts propagate to party totals. Keep original meal codes alongside an SC grouping that includes Undefined.
 
 ## 2.2 How are comparisons defined?
 The [feature guide](../documentation/FEATURES.md) documents each calculation. The module reconstructs arrival, estimates entry by subtracting lead days and uses calendar bands fixed before analysis. The following reconciliation applies one rule at a time so overlapping anomalies count only once. The split table partitions eligible bookings into completed and other outcomes.""")
-code("""ledger,sensitivity,sizes = prepare(d)
+code("""# Read saved outputs so this review cannot overwrite frozen prediction files.
+ledger = pd.read_csv(TABLE/'cleaning.csv')
+sizes = pd.read_csv(TABLE/'split_counts.csv',index_col=0)
+completed = pd.read_parquet(DATA/'explanatory_all.parquet')
+assert completed.index.equals(d.index[d.nights.gt(0) & d.guests.gt(0) & d.adr.gt(0) & d.reservation_status.eq('Check-Out')])
+print(f'{len(completed):,} completed bookings, {completed.arrival.min():%d %b %Y} to {completed.arrival.max():%d %b %Y}')
 display(ledger,sizes)
 assert ledger.removed.sum()+ledger.after.iloc[-1]==len(d)
 assert sizes.to_numpy().sum()==len(d)
 fig = go.Figure(go.Bar(x=ledger.removed,y=ledger.rule,orientation='h',text=ledger.removed,marker_color='#007974'))
 fig.update_layout(title='How many rows leave at each successive screen?',xaxis_title='Bookings removed',template='plotly_white').show()""")
-md("""The 715 zero-night records lack a valid rate denominator. A further 114 have incomplete or nonpositive guest totals. One negative rate may be an adjustment and 1,165 remaining zeros fall outside the positive-price question. Excluding 44,007 other outcomes leaves 73,388 completed bookings. The prediction population retains those other outcomes to avoid selecting on future cancellation.
+md("""The last row gives the number of completed bookings. The prediction population retains those other outcomes to avoid selecting on future cancellation.
 
 ## 2.3 Do the choices move the benchmark?
-Compare alternative rules independently against the development cohort. The upper-tail comparison uses its own training percentile. No threshold is fitted on later outcomes.""")
-code("""display(sensitivity.round(3))
+Compare the full-period benchmark with distinct patterns and an upper-tail sensitivity check. The original training-only audit remains archived separately.""")
+code("""a = completed.adr
+sensitivity = pd.DataFrame({name: values.agg(['count','mean','median','max']) for name, values in {
+    'Completed bookings': a, 'One per pattern': a[~completed.extra_copy],
+    'Through P99': a[a <= a.quantile(.99)]}.items()}).T
+sensitivity.to_csv(TABLE/'completed_sensitivity.csv')
+display(sensitivity.round(3))
 display(d.groupby('split').arrival.agg(['min','max','size']))
 print('Prediction inputs',INPUTS)""")
-md("""The development mean is 96.97. Including eligible zero-rate checkouts lowers it to 95.51. Retaining one row per pattern raises it to 98.90. Removing the top one percent lowers it to 95.24. Those changes warrant robustness checks. The primary analysis preserves repeated patterns, upper-tail rates, positive parties without an adult and departure mismatches. These remain reviewable in the source.
+md("""The primary analysis preserves repeated patterns, upper-tail rates, positive parties without an adult and departure mismatches. These remain reviewable in the source.
 
 ## 2.4 What information is available?
 Use arrival as the historical comparison point. Lead time and calendar are plausible inputs for an arrival-stage estimate of positive recorded ADR. Initial quotes cannot be reconstructed. The prediction files contain only allowlisted inputs plus target, date and row index. No learned transformation has run. Training dates end in December 2016, validation spans January–April 2017 and testing spans May–August 2017. Each later window covers different seasons. Purge records without available labels at each future fold before fitting. Entry-based splits would truncate long leads near the end of coverage.
 
-**Next.** Step 3 reads only the 48,860 development checkouts. The full-period explanatory export is reserved for later use after predictive decisions are frozen.""")
+**Next.** Step 3 reads all eligible completed bookings. This retrospective analysis does not change prediction model selection or evaluation.""")
 finish('02_data_preparation')
 
 md("""# STEP 3 — Exploratory Data Analysis
 ## 3.1 How do rates vary among eligible checkouts?
-Use the training-only explanatory Parquet file to identify questions worth testing. Outputs include ten interactive exhibits, grouped tables and an offline [report](../outputs/figures/pricing.html). Python, pandas, NumPy, PyArrow and Plotly power the summaries. The setup resolves local modules. Rates are in source units per night and every booking has equal weight.""")
+Use the full-period explanatory Parquet file to identify questions worth testing. Outputs include ten interactive exhibits, grouped tables and an offline [report](../outputs/figures/pricing.html). Python, pandas, NumPy, PyArrow and Plotly power the summaries. The setup resolves local modules. Rates are in source units per night and every booking has equal weight.""")
 start()
-md("""Verify the time boundary before constructing charts. The shared exhibit function computes counts, means, medians and standard deviations by group. The distribution summary shows dispersion and the upper tail. No validation or test rates enter this notebook.""")
+md("""Verify the time boundary before constructing charts. The shared exhibit function computes counts, means, medians and standard deviations by group. The distribution summary shows dispersion and the upper tail. Shared dates with the frozen prediction study are used only for retrospective analysis.""")
 code("""from explore import exhibits, publish, summary
 from stories import STORIES
-d = pd.read_parquet(DATA/'explanatory_train.parquet')
-assert d.split.eq('train').all() and d.arrival.max()<pd.Timestamp('2017-01-01')
+d = pd.read_parquet(DATA/'explanatory_all.parquet')
+assert d.reservation_status.eq('Check-Out').all() and d.adr.gt(0).all()
+from stories import findings
+stories = findings(d)
 charts = exhibits(d)
 assert set(charts)==set(STORIES)
-publish(charts,STORIES)
+publish(charts,stories,d)
 stats = d.adr.describe(percentiles=[.25,.5,.75,.99])
 stats['skewness'] = d.adr.skew()
 stats.to_csv(TABLE/'distribution.csv')
 display(stats.round(3),summary(d,'hotel').round(2))""")
-md("""The city mean exceeds the resort mean by 14.81. The resort standard deviation is 54.18 versus 34.53 in the city. Positive skewness of 1.19 makes the median useful alongside the mean.""")
+md("""Compare property averages alongside dispersion. The median is less sensitive to unusually high rates.""")
 methods = ['Compare a ten-unit histogram with property quartiles to assess spread and long tails.',
            'Use actual arrival months to distinguish seasonal movement from a pooled difference.',
            'Align calendar months and restrict year comparisons to shared months to reduce coverage bias.',
@@ -148,13 +160,12 @@ methods = ['Compare a ten-unit histogram with property quartiles to assess sprea
            'Compare the repeat flag and arrangement categories before attributing a loyalty effect.',
            'Keep segment, booking route and meal package separate because they represent different decisions.',
            'Compare ordinary correlations with rank correlations to assess direction and monotonicity.']
-for i,(key,(question,story)) in enumerate(STORIES.items()):
+for i,(key,question) in enumerate(STORIES.items()):
     md(f'## 3.{i+2} {question}\n\n{methods[i]}')
-    extra = {'calendar':"display(summary(d[d.arrival_month>=7],['hotel','arrival_date_year']).round(2))",
+    extra = {'calendar':"display(summary(d[d.groupby('arrival_month').arrival_date_year.transform('nunique').eq(d.arrival_date_year.nunique())],['hotel','arrival_date_year']).round(2))",
              'party':"display(summary(d,'family').round(2))",
              'rooms':"display(pd.read_csv(TABLE/'rooms.csv').round(2))"}.get(key,'')
-    code(f"# Render the development-sample comparison.\n{extra}\ncharts['{key}'].show()")
-    md(story)
+    code(f"# Render the completed-booking comparison.\n{extra}\ncharts['{key}'].show()\nprint(stories['{key}'][1])")
 md("""## 3.12 Questions for statistical review
-Prioritize the property-by-month interaction, D versus A within property, family composition and returning versus first-recorded guests. Examine curved lead and duration terms. Check commercial contrasts within overlapping dates and products. These are exploratory leads subject to selection and repeated booking patterns. No significance, causal effect or revenue gain has been established. Step 4 requires approval.""")
+Prioritize the property-by-month interaction, D versus A within property, family composition and returning versus first-recorded guests. Examine curved lead and duration terms. Check commercial contrasts within overlapping dates and products. These are exploratory leads subject to selection and repeated booking patterns. No significance, causal effect or revenue gain has been established.""")
 finish('03_exploratory_data_analysis')

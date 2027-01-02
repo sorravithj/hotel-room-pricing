@@ -49,11 +49,11 @@ assert pd.concat(splits).index.sort_values().equals(valid.index)
 assert [len(x) for x in splits]==[77174,18223,21998]
 for field in ['hotel','lead_band','stay_band','weekend_band','party','guests','meal_group','customer_type','market_segment','distribution_channel','is_repeated_guest','monthly','rooms','season','arrival_month','arrival_date_year']:
     table = pd.read_csv(TABLE/(field+'.csv'))
-    assert table.n.sum()==len(dev)
-    assert np.isclose(np.average(table['mean'],weights=table.n),dev.adr.mean())
+    assert table.n.sum()==len(full)
+    assert np.isclose(np.average(table['mean'],weights=table.n),full.adr.mean())
 for method in ['pearson','spearman']:
     matrix = pd.read_csv(TABLE/(method+'.csv'),index_col=0)
-    assert np.allclose(matrix,dev[matrix.columns].corr(method))
+    assert np.allclose(matrix,full[matrix.columns].corr(method))
 monthly = pd.read_csv(TABLE/'monthly.csv')
 aug = monthly[(monthly.arrival_date_year==2016)&(monthly.arrival_month==8)]
 assert aug['mean'].round(2).tolist()==[123.43,189.47]

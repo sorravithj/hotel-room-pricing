@@ -14,7 +14,7 @@ P3='outputs/tables/phase3/'
 P4='outputs/metrics/phase4/'
 SUMMARY='outputs/metrics/phase5/display.json'
 
-TRAIN = 'data/processed/explanatory_train.parquet'
+COMPLETED = 'data/processed/explanatory_all.parquet'
 
 
 def version(path):
@@ -36,9 +36,9 @@ def _read(path, stamp):
 
 
 def observations():
-    data = _observations(version(TRAIN))
-    if len(data) != development()['count']:
-        raise ValueError('Development Parquet and sensitivity.csv disagree.')
+    data = _observations(version(COMPLETED))
+    if len(data) != completed_summary()[2]:
+        raise ValueError('Completed bookings and arrival_month_all.csv disagree.')
     return data
 
 
@@ -46,7 +46,7 @@ def observations():
 def _observations(stamp):
     fields=['hotel','arrival_date_year','arrival_month','season','reserved_room_type','market_segment',
             'customer_type','lead_band','stay_band','adr','guests','is_repeated_guest','meal_group','weekend_band']
-    return pd.read_parquet(ROOT / TRAIN, columns=fields)
+    return pd.read_parquet(ROOT / COMPLETED, columns=fields)
 
 
 def model():
@@ -58,15 +58,14 @@ def _model(artifact_stamp, selection_stamp):
     return load_model()
 
 
-def development():
-    return file('outputs/tables/sensitivity.csv').set_index('Unnamed: 0').loc['Primary']
+def completed_summary():
+    g = file('outputs/tables/arrival_month_all.csv')
+    return pd.Timestamp(g.first_arrival.min()), pd.Timestamp(g.last_arrival.max()), int(g.n.sum())
 
 
 def scope():
-    end = file(P4+'windows.csv').set_index('fold').loc['validation','first_score']
-    last = pd.Timestamp(end) - pd.Timedelta(days=1)
-    start = pd.Timestamp(file('outputs/metrics/audit.json')['dates']['arrival'][0])
-    return f"Development sample · {start:%B %Y}–{last:%B %Y} · {development()['count']:,.0f} positive-rate checkouts"
+    start, end, count = completed_summary()
+    return f'{count:,} completed bookings · {start:%B %Y}–{end:%B %Y}'
 
 
 def cohort():
@@ -102,7 +101,7 @@ def seasonal():
     gaps = file(P3+'hac14.csv').set_index('scenario').estimate
 
     return (
-        f"the resort hotel in August is {gaps['Resort Aug vs Jan']:.2f} more expensive than January and "
+        f"The resort hotel in August is {gaps['Resort Aug vs Jan']:.2f} more expensive than January and "
         f"the city hotel in August is {gaps['City Aug vs Jan']:.2f} more expensive than January."
     )
 

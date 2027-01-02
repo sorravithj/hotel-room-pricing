@@ -17,10 +17,11 @@ assert 'zero' in bias_text(0)
 assert 'February' in ui.leaders(pd.Series([-1, 1], index=[1, 2]))
 assert 'no months' in ui.leaders(pd.Series([0, -1], index=[1, 2]))
 assert ui.cohort()[2] == 73388
-assert ui.development()['median'] == 89.75
+assert ui.completed_summary()[2] == ui.cohort()[2]
 assert round(ui.evaluation()['overall'][0]['mae'], 2) == 36.84
-assert round(ui.fit().adj_r2, 4) == .6968
-assert '126.96' in ui.seasonal() and '30.94' in ui.seasonal()
+assert ui.fit().n == ui.file(ui.P3+'robustness.csv').iloc[0].n
+gaps = ui.file(ui.P3+'hac14.csv').set_index('scenario').estimate
+assert all(f'{gaps[k]:.2f}' in ui.seasonal() for k in ['Resort Aug vs Jan','City Aug vs Jan'])
 
 with TemporaryDirectory() as directory, patch.object(ui, 'ROOT', Path(directory)):
     path = ui.ROOT / ui.P4

@@ -2,7 +2,7 @@
 import pandas as pd
 import streamlit as st
 
-from src.streamlit_helpers import P4, ROOT, TRAIN, file, version
+from src.streamlit_helpers import P4, ROOT, COMPLETED, completed_summary, file, version
 
 
 FEATURES = {
@@ -53,7 +53,7 @@ def _published_splits():
     validation = pd.Timestamp(window.first_score)
     train_end = validation - pd.Timedelta(days=1)
     return [
-        (start, train_end, counts.loc['train', 'primary']),
+        completed_summary(),
         (start, train_end, eligible['train']),
         (validation, pd.Timestamp(window.last_score), eligible['validation']),
         (pd.Timestamp(file(P4 + 'selection.json')['cutoff']), end, eligible['test']),
@@ -61,13 +61,13 @@ def _published_splits():
 
 
 def dataset_splits():
-    paths = [TRAIN] + [f'data/processed/prediction_{s}.parquet' for s in ('train', 'validation', 'test')]
+    paths = [COMPLETED] + [f'data/processed/prediction_{s}.parquet' for s in ('train', 'validation', 'test')]
     summaries = _published_splits()
     for i, path in enumerate(paths):
         if (ROOT / path).is_file():
             summaries[i] = _arrival_summary(path, version(path))
     return {
-        'Dataset': ['Historical completed bookings', 'Training set', 'Validation set', 'Testing set'],
+        'Dataset': ['Completed bookings', 'Training set', 'Validation set', 'Testing set'],
         'Arrival period': [f'{start:%b %Y} – {end:%b %Y}' for start, end, _ in summaries],
         'Number of bookings': [f'{count:,}' for _, _, count in summaries],
         'Purpose': ['EDA and statistical analysis', 'Train machine learning models',

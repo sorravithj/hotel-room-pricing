@@ -185,7 +185,32 @@ def glossary(term,body):
     q.add_run(body)
 
 
-# Cover
+# Read the same aggregate evidence as the notebooks.
+def evidence(name):
+    return pd.read_csv(F/(name+'.csv'))
+
+
+summary = pd.read_csv(T/'distribution.csv',index_col=0).adr
+period = pd.read_csv(T/'arrival_month_all.csv')
+coverage = f'{pd.Timestamp(period.first_arrival.min()):%B %Y} through {pd.Timestamp(period.last_arrival.max()):%B %Y}'
+total = f"{summary['count']:,.0f}"
+fits = evidence('model_comparison')
+final = fits.iloc[-1]
+n_fit = f'{final.n:,.0f}'
+diag = evidence('diagnostics').iloc[0]
+gaps = evidence('hac14').set_index('scenario')
+effects = gaps.estimate
+seasonal = f"Adjusted August minus January ADR was {effects['Resort Aug vs Jan']:+.2f} at the resort and {effects['City Aug vs Jan']:+.2f} in the city."
+months = evidence('months').set_index('month')
+swing = f"The resort minus city gap was {months.loc[1,'estimate']:+.2f} in January and {months.loc[8,'estimate']:+.2f} in August."
+tests = evidence('primary')
+joint = tests.iloc[-1]
+raw = evidence('cluster')
+groups = evidence('groups').set_index(['question','level'])['mean']
+blocks = evidence('blocks').set_index('block')
+pairs = evidence('posthoc')
+sensitivity = pd.read_csv(T/'completed_sensitivity.csv',index_col=0)
+
 q=D.add_paragraph()
 q.paragraph_format.space_before=Pt(65)
 style(q.add_run('DATA SCIENCE AND BUSINESS INTELLIGENCE'),11,G,True)
@@ -195,15 +220,15 @@ q=D.add_paragraph()
 q.paragraph_format.space_before=Pt(34)
 style(q.add_run('Two properties, two seasonal patterns'),15,G,True)
 p('The city property led in ten months. The resort overtook it in July and August. The size of that reversal makes a single seasonal pricing calendar a poor starting point for these hotels.')
-img('seasonal','Average nightly rates by arrival month','Each of the 48,860 eligible development bookings counts once. Months pool available observations from July 2015 through December 2016. The units are those in the source file.')
-style(D.add_paragraph().add_run('sorravithj     /     Portfolio research report     /     December 2026'),10,GRAY)
+img('seasonal','Average nightly rates by arrival month',f'Each of the {total} eligible completed bookings counts once. Months pool arrivals from {coverage}. Rates use source units.')
+style(D.add_paragraph().add_run('sorravithj     /     Portfolio research report     /     Full-period edition'),10,GRAY)
 page('Executive summary','Review summer rates separately')
-p('The two properties followed different seasonal patterns even after comparing similar bookings. For the resort, the estimated difference between August and January was 126.96 nightly rate units. For the city it was 30.94. Revenue teams should review each property against its own calendar before changing room or channel policies.')
+p(seasonal+' Review each property against its own calendar before changing room or channel policies. The prediction study was frozen before this retrospective analysis.')
 table('Three decisions supported by the study',['Decision','Evidence','What to check first'],[
-['Plan by property','The raw resort gap versus city changes from −30.89 in January to +63.17 in August.','Compare remaining rooms, booking pace and local events for each month.'],
-['Audit the product mix','At the city site, room D averages 15.39 above A after adjustment.','Check amenities, occupancy rules and room availability before changing the price ladder.'],
+['Plan by property',swing,'Compare inventory, booking pace and local events.'],
+['Audit the product mix',f"City room D versus A was {effects['City D vs A']:+.2f} after adjustment.",'Verify amenities and availability.'],
 ['Limit model use','Later bookings cost 27.99 more on average than the model estimated.','Run a prospective comparison against simple seasonal medians.']], [3,5,5],'Differences use the original nightly rate units. The file does not confirm the currency.')
-block('What explains the difference?','The property and month combination, reserved product, meal plan, party size and commercial segment all help distinguish rates. The apparent returning-guest gap shrank from −28.60 to −7.43 after accounting for observed booking characteristics. Unrecorded contracts could explain some of the remainder.')
+block('What explains the difference?',f"Returning guests versus others averaged {raw.estimate.iloc[1]:+.2f} before adjustment and {effects['Returning vs other']:+.2f} after accounting for booking mix. Unrecorded contracts may matter.")
 block('What can be predicted?','On 21,998 later bookings, the gradient boosting model missed by 36.84 units on average in absolute terms. A simple property-month median missed by 38.13. The model improved on that benchmark by just 3.37% and substantially underestimated high rates.')
 block('How far can these findings travel?','The study covers one resort and one city property. Differences could reflect their location, inventory or management. Historical bookings alone cannot tell us how demand would change at another price. The simulator illustrates past patterns and should never authorize a live quote.')
 
@@ -250,100 +275,107 @@ block('Review extreme observations','The middle half of source rates runs from 6
 page('Step 2    Data Preparation','Two populations serve different decisions')
 p('The explanation asks how rates differ among eligible checkouts. Prediction asks how accurately a recorded positive rate can be estimated for an arrival. Selecting future checkouts before prediction would give the estimator knowledge of an outcome it could not yet observe.')
 table('How the analysis populations relate',['Purpose','Rows','Boundary'],[
-['Eligible checkouts','73,388','All dates after the five screens.'],
-['Exploration and testing','48,860','Through December 2016.'],
-['Adjusted comparisons','48,850','Excludes three sparse property and room cells.'],
+['Completed bookings',total,coverage],
+['Exploration and testing',total,'Room tests require support within each property.'],
+['Adjusted comparisons',n_fit,'At least 30 bookings per property and room code.'],
 ['Prediction population','117,395','All positive eligible bookings, including cancellations.'],
 ['Final fit','95,000','Arrival and last status before 1 May 2017.'],
 ['Final evaluation','21,998','May through August 2017.']], [4.5,2.5,7],'The populations overlap. Another 397 pre-May arrivals had final status on or after May 1 and were unavailable to the final fit.',[1])
 block('Features describe the stay','The preparation module adds weekday and weekend nights for total stay length. Weekend share divides Saturday and Sunday nights by that total. Adults, children and babies sum to party size. The family indicator records children or babies without assuming relationships. Month defines meteorological season. Undefined meal and SC share the no-package convention.')
 block('Guard against information leakage','Leakage occurs when a prediction uses information unavailable at the decision time. Arrival minus lead days estimates entry. Changes near arrival mean the original quote cannot be reconstructed. Exclude status, assignments, amendments and rate-derived fields. Use only property, month, weekday and advance notice for the arrival-stage benchmark.')
-block('Sensitivity to the cleaning choices','Using pandas, the code creates masks before any sequential screen and recomputes one alternative at a time. The development mean of 96.97 falls to 95.51 with eligible zero rates, rises to 98.90 with one booking per exact pattern and falls to 95.24 without the top one percent. None proves which duplicate-looking rows are errors.')
+block('Sensitivity to cleaning choices',f"Mean ADR was {sensitivity.loc['Completed bookings','mean']:.2f}. Keeping one booking per exact pattern gives {sensitivity.loc['One per pattern','mean']:.2f}. Keeping rates through the 99th percentile gives {sensitivity.loc['Through P99','mean']:.2f}. Group bookings can legitimately repeat.")
 
 
 page('Step 3    Exploratory Data Analysis','The pooled average hides a reversal')
-p('The 48,860 eligible development checkouts averaged 96.97. The median was 89.75, meaning half of bookings were at or below that rate. The middle half ranged from 66 to 118. A long upper tail reached 508 and pulled the mean above the median.')
-table('Development ADR by property',['Property','Bookings','Mean','Median','Std. deviation'],[
-['City','29,561','102.82','96.00','34.53'],['Resort','19,299','88.01','70.00','54.18']],[3,3,2,2,3],'Standard deviation measures spread around the mean in nightly units. Resort rates varied more even though the typical booking was cheaper.',[1,2,3,4])
-block('Compare the same dates','In January 2016 the city averaged 77.91 against 47.02 at the resort. In August 2016 those means were 123.43 and 189.47. Comparing July through December across years, the city rose from 92.09 to 113.31 while the resort rose from 92.24 to 105.83. Different booking mixes remain possible even when months align.')
+p(f"The {total} completed bookings averaged {summary['mean']:.2f}. Median ADR was {summary['50%']:.2f}. The middle half ranged from {summary['25%']:.2f} to {summary['75%']:.2f}.")
+table('Completed booking ADR by property',['Property','Bookings','Mean','Median','Std. deviation'],[
+[r.hotel,f'{r.n:,}',f'{r.mean:.2f}',f'{r.median:.2f}',f'{r.sd:.2f}'] for r in pd.read_csv(T/'hotel.csv').itertuples()],[3,3,2,2,3],'Standard deviation measures the spread of rates around each property mean.',[1,2,3,4])
+block('Compare the same dates',swing+' Unequal calendar coverage makes annual averages sensitive to the months represented.')
 img('lead','Mean ADR by advance notice','Same-day and very early bookings both averaged less than arrivals booked 8–30 days ahead. A constant early-booking discount would miss that pattern.')
-block('How the summaries were made','Pandas groups each booking once per comparison. Plotly displays counts, means, medians and distributions. Weekend-only bookings averaged 93.2 compared with 96.0 on weekdays. Four to seven nights averaged 99.3 versus 90.6 for one night. Duration, party and season can vary together.')
+block('How the summaries were made','Pandas groups each booking once per comparison. Plotly displays counts, means, medians and distributions. See the timing exhibit for weekend and duration comparisons. Duration, party and season can vary together.')
 
 page('Step 3    Exploratory Data Analysis','Which guests and products differ?')
 table('Observed booking differences before adjustment',['Comparison','First mean','Second mean','Interpretation'],[
-['City D versus A','123.15','95.45','Compare codes within a property.'],
-['Resort D versus A','96.89','72.74','Check product mapping first.'],
-['With minors versus others','142.09','93.23','Party size and room choice can differ.'],
-['Returning versus others','69.29','97.89','Review negotiated terms.'],
-['Direct versus Online TA','110.6','109.2','These are market segments.'],
-['Half board versus breakfast','112.6','94.1','A package includes extra services.']],[4.3,2.3,2.5,5],'Means are in nightly source units. The room letters do not establish relative quality. TA refers to travel agents.',[1,2])
+[label,f'{groups.loc[q,a]:.2f}',f'{groups.loc[q,b]:.2f}',note] for label,q,a,b,note in [
+('City D versus A','City rooms','D','A','Verify amenities.'),
+('Resort D versus A','Resort rooms','D','A','Check product mapping.'),
+('With minors versus others','Family minus other','1','0','Compare party sizes.'),
+('Returning versus others','Returning minus other','1','0','Check contracts.'),
+('Direct versus Online TA','Market segments','Direct','Online TA','Compare net returns.')]],
+[4.3,2.3,2.5,5],'Raw means in nightly rate units. Room letters are specific to each property.',[1,2])
+
+
+
+
+
 block('Does earlier booking consistently predict a lower rate?','Pearson correlation summarizes how closely two quantities follow a straight line. Spearman compares the ranks instead. Both range from −1 to +1. A value near zero may still hide a curved relationship, such as the lead-time pattern on the previous page.')
 co=pd.read_csv(T/'pearson.csv',index_col=0)
 sp=pd.read_csv(T/'spearman.csv',index_col=0)
-table('Correlation of each numerical feature with ADR',['Feature','Pearson','Spearman'],[[label,f'{co.loc[k,"adr"]:.3f}',f'{sp.loc[k,"adr"]:.3f}'] for label,k in [('Guests','guests'),('Lead days','lead_time'),('Nights','nights'),('Weekend share','weekend_share')]],[7,3,3],'Guest count is the clearest numerical association. The lead-time sign changes across measures. Neither coefficient describes a price response to a policy intervention.',[1,2])
-block('What to test next','Use the same development period to investigate the property gap, returning status, party composition, room, segment and season. These questions arose from exploration. Testing them on the same records may exaggerate apparent certainty, even with multiple-comparison correction.')
+table('Correlation of each numerical feature with ADR',['Feature','Pearson','Spearman'],[[label,f'{co.loc[k,"adr"]:.3f}',f'{sp.loc[k,"adr"]:.3f}'] for label,k in [('Guests','guests'),('Lead days','lead_time'),('Nights','nights'),('Weekend share','weekend_share')]],[7,3,3],'Guest count is the clearest numerical association. Neither coefficient describes a price response to a policy intervention.',[1,2])
+block('What to test next','Use the same full period to investigate the property gap, returning status, party composition, room, segment and season. These questions arose from exploration. Testing them on the same records may exaggerate apparent certainty, even with multiple-comparison correction.')
 
 page('Step 4    Statistical Testing','How reliable are the raw gaps?')
 p('The null hypothesis for each two-group comparison is that the mean difference is zero. The two-sided alternative allows a difference in either direction. A p-value measures how unusual the observed statistic would be if the null and model assumptions held. We use a 5% threshold within each declared family of tests.')
 block('Why Welch comparisons?','A median-centered Levene check compares distances from each group median. All six spread checks rejected equal variability. Welch’s t test divides the mean difference by its estimated sampling error, using each group’s own variance and sample size. SciPy calculates the statistic and approximate degrees of freedom, which determine the reference distribution.')
-table('Two-group comparisons on development checkouts',['First minus second','Gap','Welch t','Degrees of freedom','Hedges’ g'],[
-['City minus resort','+14.81','33.76','29,532.09','0.34'],['Returning minus other','−28.60','−28.89','1,702.18','−0.65'],['With minors minus other','+48.86','50.07','4,039.51','1.16']],[5,2,2,3,2.3],'All three adjusted p-values are below 0.001. Hedges’ g divides each gap by a pooled standard deviation with a small-sample correction. The gap itself is in ADR units.',[1,2,3,4])
-block('Do shared dates change confidence?','Bookings arriving together may share events and inventory pressure. Statsmodels allows correlated errors within each of 550 arrival dates. A second check resamples whole calendar weeks 3,000 times with seed 42. This bootstrap preserves within-week relationships but assumes weeks can be resampled despite seasonal structure.')
+table('Two-group comparisons on completed bookings',['First minus second','Gap','Welch t','Degrees of freedom','Hedges’ g'],[
+[r.question,f'{r.estimate:+.2f}',f'{r.statistic:.2f}',f'{r.df2:,.2f}',f'{r.g:.2f}'] for r in tests.iloc[:3].itertuples()],[5,2,2,3,2.3],'Hedges’ g scales the gap by pooled variation. See primary.csv for Holm probabilities.',[1,2,3,4])
+block('Do shared dates change confidence?','Bookings arriving together may share events and inventory pressure. Statsmodels allows correlated errors within each arrival date. A second check resamples whole calendar weeks 3,000 times with seed 42. This bootstrap preserves within-week relationships but assumes weeks can be resampled despite seasonal structure.')
 table('Pointwise 95% intervals for mean differences in ADR',['Comparison','Arrival-date clusters','Week bootstrap'],[
-['City minus resort','11.14 to 18.47','6.01 to 22.47'],['Returning minus other','−31.63 to −25.57','−32.49 to −24.36'],['With minors minus other','46.16 to 51.56','43.64 to 53.22']],[5,4,4],'The city interval widens substantially when resampling weeks. The signs persist. Repeated parties across dates may still violate independence.',[1,2])
+[r.question,f'{r.lo:.2f} to {r.hi:.2f}',f'{r.week_lo:.2f} to {r.week_hi:.2f}'] for r in raw.iloc[:3].itertuples()],[5,4,4],'Resampling weeks allows shared shocks. Repeated parties across dates can still affect precision.',[1,2])
 p('Large samples help stabilize group means, but a formal normality test can detect slight departures that matter little in practice. Inspect group counts, skew, spread and time dependence alongside the test.')
 
 page('Step 4    Statistical Testing','When does the property gap change?')
 p('A two-factor analysis of variance compares property and calendar month together. The interaction asks whether the difference between properties changes across months. The null says all 11 extra monthly gaps are zero relative to January. The alternative allows at least one to differ.')
-img('months','Resort minus city by calendar month','Dots show booking-weighted mean gaps. The lines are pointwise 95% intervals allowing shared arrival dates. Only July and August put the resort ahead. July–December pool two years.')
-block('Test the interaction before the average gap','The joint cluster-robust F statistic is 153.84 with 11 and 549 degrees of freedom, adjusted p below 0.001. The interaction removes 18.61% of the variation left by a property-plus-month model. Each property-month cell has at least 738 observations.')
-block('What a manager can use','A resort rate benchmark based on the city average would miss summer in particular. The estimated difference moves from −30.89 in January to +63.17 in August. All 12 monthly comparisons survive Holm correction within their group. The 2016-only August difference is larger because these pooled estimates also include August 2015.')
+img('months','Resort minus city by calendar month','Dots show booking-weighted mean gaps. The lines are pointwise 95% intervals allowing shared arrival dates. Only July and August put the resort ahead. Years have unequal month coverage.')
+block('Test the interaction before the average gap',f'F({joint.df1:.0f}, {joint.df2:.0f}) = {joint.statistic:.2f}, Holm p = {joint.holm:.3g}. The interaction removes {joint.partial_r2:.2%} of residual variation from an additive model.')
+block('What a manager can use',swing+' Set separate monthly benchmarks and check occupancy before adjusting offers.')
 block('How multiplicity was handled','Holm’s method orders p-values from smallest to largest and compares them with progressively less restrictive thresholds. It controls the chance of at least one false rejection within a defined family. The seven main tests and 12 monthly comparisons are separate families. The displayed intervals describe single comparisons.')
 
 page('Step 4    Statistical Testing','Which room and segment gaps stand out?')
 p('For each set of categories, the null is that all means are equal. Welch analysis of variance (ANOVA) weights groups by their precision and allows unequal variances. A large F statistic signals that between-group differences are large relative to the expected sampling noise.')
 table('Welch omnibus tests and descriptive effect sizes',['Grouping','F','Degrees of freedom','Eta squared'],[
-['City rooms','1,366.21','5 and 1,007.77','28.22%'],['Resort rooms','537.80','6 and 1,465.64','18.50%'],['Market segments','1,362.65','6 and 492.49','12.28%']],[4,2.8,4.3,3],'All Holm-adjusted p-values are below 0.001. Eta squared is the fraction of raw variation between groups. These fractions refer to overlapping comparisons and cannot be added.',[1,2,3])
-block('What happens after a joint test?','A joint result cannot identify the pairs that differ. The statsmodels follow-up tests compare pairs while grouping errors by arrival date. This preserves dependence that an independent-row comparison would miss. Of 57 pairs, 54 reject equal means after Holm adjustment.')
-table('Three comparisons that remained uncertain',['First minus second','Mean gap','Adjusted p'],[
-['Resort G minus C','+12.52','0.071'],['Online TA minus Direct','−1.38','0.216'],['Offline TA/TO minus Groups','+5.50','0.105']],[7,3,3],'A failure to reject does not establish equality. TA/TO includes travel agents and tour operators. Compare net contribution before changing distribution strategy.',[1,2])
-block('How sparse cells affect the analysis','City C has five bookings, resort B has one and resort L has four. We retain them in the descriptive record and exclude them from room tests and the regression. Thirty records is a pragmatic display and support rule. It cannot guarantee comparability.')
+[r.question,f'{r.statistic:,.2f}',f'{r.df1:.0f} and {r.df2:,.2f}',f'{r.eta2:.2%}'] for r in tests.iloc[3:6].itertuples()],[4,2.8,4.3,3],'Eta squared measures the fraction of raw variation between groups. The comparisons overlap.',[1,2,3])
+block('What happens after a joint test?',f'After Holm correction, {(pairs.holm<.05).sum()} of {len(pairs)} pairwise tests reject equal means. These tests group errors by arrival date.')
+table('Comparisons that remained uncertain',['First minus second','Mean gap','Adjusted p'],[
+[r.question+' / '+r.comparison,f'{r.estimate:+.2f}',f'{r.holm:.3f}'] for r in pairs[pairs.holm>=.05].itertuples()],[7,3,3],'Failure to reject does not establish equality.',[1,2])
+block('Sparse room codes',f'{int(summary.iloc[0]-final.n):,} bookings remain in the general summaries but fall below the minimum of 30 bookings per property and room code for room tests and regression.')
 block('Correlation checks','Eight tests compare linear and rank correlations with zero. Date-clustered standardized slopes offer a dependence check. Neither weekend comparison survives correction using these errors. Small lead and length correlations remain commercially hard to interpret, regardless of their p-values.')
 
 page('Step 5    Multiple Linear Regression','Which gaps remain after adjustment?')
 p('Regression estimates the average rate difference associated with one feature while holding the other modeled features fixed. Ordinary least squares chooses coefficients that minimize the sum of squared differences between observed and fitted rates. Each booking gets one vote.')
-table('Model comparisons on the same 48,850 stays',['Specification','Terms¹','R²','Adjusted R²','Error scale'],[[r.model,int(r.parameters),f'{r.r2:.2%}',f'{r.adj_r2:.2%}',f'{r.rse:.2f}'] for r in pd.read_csv(F/'model_comparison.csv').itertuples()],[5,2,2,3,2.5],'¹ Parameter counts include the intercept. The error scale is the residual standard error in ADR units. Adjusted R² penalizes extra terms and measures historical fit.',[1,2,3,4])
-block('What changed between specifications?','The additive model adds year, month, reserved codes within site, guest-count bands, family and repeat flags, segment, meal plan, customer arrangement, weekend share, lead time and nights. The next model permits a different monthly pattern for each property. Adjusted R² increases from 56.02% to 69.38%.')
-block('Why the final specification?','The last model replaces straight timing terms with the logarithms of (lead days + 1) / 31 and nights / 3 plus their squares. This permits curvature and centers the comparison at 30 days and three nights. It has the lowest Akaike and Bayesian information criteria, 450,031 and 450,541. These measures penalize complexity, although correlated errors limit their interpretation.')
-block('Is there evidence beyond a constant?','The joint test rejects all 57 slopes being zero together. The date-clustered F is 475.21 on 57 and 549 degrees of freedom, p below 0.001. Business-defined groups stay together. Automated stepwise selection would make the reported uncertainty harder to interpret.')
+table('Model comparisons on supported stays',['Specification','Terms¹','R²','Adjusted R²','Error scale'],[[r.model,int(r.parameters),f'{r.r2:.2%}',f'{r.adj_r2:.2%}',f'{r.rse:.2f}'] for r in pd.read_csv(F/'model_comparison.csv').itertuples()],[5,2,2,3,2.5],'¹ Parameter counts include the intercept. The error scale is the residual standard error in ADR units. Adjusted R² penalizes extra terms and measures historical fit.',[1,2,3,4])
+block('What changed between specifications?','The additive model adds year, month, reserved codes within site, guest-count bands, family and repeat flags, segment, meal plan, customer arrangement, weekend share, lead time and nights. The next model permits a different monthly pattern for each property. Compare adjusted R² across rows.')
+block('Why the final specification?','The last model replaces straight timing terms with the logarithms of (lead days + 1) / 31 and nights / 3 plus their squares. This permits curvature and centers the comparison at 30 days and three nights. It has the lowest Akaike and Bayesian information criteria. These measures penalize complexity, although correlated errors limit their interpretation.')
+block('Is there evidence beyond a constant?',f'The joint test of all slopes uses arrival-date clusters. F({diag.df1:.0f}, {diag.df2:.0f}) = {diag.statistic:.2f}. Very small probabilities can round to zero in machine output.')
 table('Classical decomposition of rate variation',['Source','Degrees of freedom','Sum of squares'],[
-['Model','57','65,823,556.16'],['Residual','48,792','28,595,490.55'],['Total','48,849','94,419,046.71']],[4,4,5],'Sums of squares use squared rate units. The robust F above uses a separate covariance calculation, not this table’s classical mean-square ratio.',[1,2])
+[r.source,f'{r.df:,}',f'{r.SS:,.2f}'] for r in evidence('anova').itertuples()],[4,4,5],'Sums of squares use squared rate units. The robust F uses a separate covariance calculation.',[1,2])
 
 page('Step 5    Multiple Linear Regression','Read the calendar and property together')
-img('adjusted','Adjusted rate profiles for a common scenario','Shading gives 95% date-clustered intervals for the fitted mean. The August–January difference is 126.96 at the resort and 30.94 in the city. Exact combinations may be rare.')
-block('A reference booking makes the intercept useful','The baseline is January 2016 at the city property, room A, two guests without minors or a repeat flag, online travel agent segment, transient booking, breakfast, three weekday nights and 30 days of notice. The fitted mean is 82.32. A reference category supplies the starting level for each comparison.')
-block('How to combine coefficients','The January resort gap is −36.50 for the reference room codes. The resort-by-August interaction adds 96.02 to that gap, producing an August difference of +59.52. Intervals for these combined estimates use the covariance between the terms. The same room letter can describe different products across sites.')
+img('adjusted','Fitted ADR for a reference booking',seasonal+' Shading gives date-clustered 95% intervals for fitted means.')
+block('A reference booking makes the intercept useful','The baseline is January 2016 at the city property, room A, two guests without minors or a repeat flag, online travel agent segment, transient booking, breakfast, three weekday nights and 30 days of notice. Year indicators include 2015 and 2017. A reference category supplies the starting level for each comparison.')
+block('How to combine coefficients',f"Resort versus city for code A was {effects['Resort vs City Jan A']:+.2f} in January and {effects['Resort vs City Aug A']:+.2f} in August. The latter combines the property and interaction terms. The same room letter may denote different products.")
 table('How much variation does each block account for?',['Block removed','Partial R²','What changes in the simpler model'],[
-['Property by month','30.58%','The gap is forced to be constant.'],
-['Room within site','12.10%','Room differences disappear.'],
-['Meals','10.10%','Packages share a common rate.'],
-['Market segment','9.93%','Commercial differences disappear.'],
-['Party composition','7.22%','Guest mix is ignored.']], [4,2.7,7],'Each percentage measures the share of residual variation removed when that block returns. The reduced models differ. The percentages must not be summed.',[1])
-p('The interaction alone has a robust F of 218.91 on 11 and 549 degrees of freedom. Its size and the reversal across seasons make property-specific calendar reviews a sensible first priority.')
+[k,f'{blocks.loc[k,"partial_r2"]:.2%}',meaning] for k,meaning in [('Property × month','Property gap stays constant.'),('Within-site room','Room differences disappear.'),('Meal','Packages share a rate.'),('Segment','Commercial differences disappear.'),('Guest mix','Party composition is ignored.')]], [4,2.7,7],'Each share measures the residual variation removed when the block returns. These shares cannot be added.',[1])
+
+
+
+
+p('The monthly interaction supports reviewing seasonal targets separately at the two properties.')
 
 page('Step 5    Multiple Linear Regression','A comparison can reverse direction')
 img('contrasts','Adjusted scenarios in nightly units','Intervals allow related errors over 14 daily lags. The direct market segment spans zero. Lead and length contrasts combine both timing terms. They are specific to the stated endpoints.')
-block('Family bookings illustrate the role of mix','Parties with children or babies average 48.86 more before adjustment. Within guest-count bands and the other controls, the fitted gap is −12.62. Larger parties and different products can change the direction of a pooled comparison. This is insufficient evidence for an automatic family discount.')
+block('Family bookings illustrate the role of mix',f"The gap for bookings with minors was {raw.estimate.iloc[2]:+.2f} before adjustment and {effects['Family within size band']:+.2f} within modeled size bands. The two comparisons answer different questions.")
 ov=pd.read_csv(F/'overlap.csv')
 table('Exact party-size checks within comparable cells',['Guests','Shared cells','With minors','Others','Matched gap'],[[int(r.guests),int(r.cells),f'{int(r.family_n):,}',f'{int(r.other_n):,}',f'{r.gap:+.2f}'] for r in ov.itertuples()],[2,3,3,3,3],'Each cell shares site, room, year, month and party size. Include an adult and both comparison groups. Weight each gap by n₁n₀/(n₁+n₀), giving more influence to better-balanced cells.',[0,1,2,3,4])
-p('The three-person comparison has the strongest overlap. For four guests, just 27 bookings without minors support the other side. The matched checks leave meal plans and other terms unmatched. The sign should not be generalized to every party.')
-block('Distinguish route from segment','Direct versus Online TA segment is +0.46, with bounds −2.17 to +3.08. A separate model replaces segment with distribution route. Direct versus TA/TO route is +7.87. The comparison groups differ, and neither result measures profit.')
+p('Check the support on both sides of a comparison. Four-person parties have limited overlap. Matching cannot identify a causal discount.')
+direct=gaps.loc['Direct vs Online TA']
+block('Distinguish route from segment',f'Direct versus Online TA was {direct.estimate:+.2f} with a 95% interval of {direct.lo:+.2f} to {direct.hi:+.2f}. Check commissions and net returns before switching routes.')
 
 page('Step 5    Multiple Linear Regression','How much confidence should we place in the model?')
 img('coefficients','Individual coefficients for selected indicators','These 95% intervals group shared date errors. Each coefficient compares one indicator with its own reference. The 14-day intervals on the previous page also allow dependence between dates.')
 img('diagnostics','Checks on residual spread and normality','Left, error bars show one standard deviation around the mean residual in each fitted band. Right, the upper tail departs from the diagonal expected with normal errors.')
-p('A residual is observed minus fitted ADR. The lowest band is underestimated by 12.54 on average. The variance check rejects constant spread (Breusch–Pagan statistic 3,467.79 on 57 degrees of freedom). RESET finds that squared and cubed fitted values add information (F 164.97, p below 0.001). Both findings point to limits in the equation.')
-p('Daily mean errors correlate at 0.68 one day apart. Statsmodels compares leverage-adjusted HC3, arrival-date, weekly and 14-lag daily uncertainty. Robust errors change the intervals. They cannot correct the eight negative fitted rates or omitted variables.')
+p(f'Observed minus fitted ADR gives the residual. The variance test gives LM {diag.BP_LM:.2f} and RESET gives F {diag.RESET_statistic:.2f}. Unequal spread and remaining curvature limit individual estimates.')
+p(f'Daily mean residuals correlate at {diag.daily_lag1:.2f} one day apart. We retain {diag.cook_flags:,.0f} Cook flags in the main fit and compare refits in the sensitivity tables.')
 
 
 page('Step 6    Machine Learning','Can earlier bookings predict later rates?')
@@ -378,8 +410,8 @@ block('Who is most exposed?','Mean absolute error was 34.36 at the city property
 p('The fitted pipeline and leaderboard were locked before the single final evaluation. No subsequent calibration or model selection used the test outcomes.')
 
 page('Step 7    Interactive Price Simulator and Streamlit Application','From evidence to a booking scenario')
-img('overview','The local Streamlit overview','The landing page introduces the two properties, historical populations and the seasonal crossover. The chapter menu follows the eight analytical steps. The development median and final test error describe different samples.')
-block('How to explore the case','Open the preparation chapter to trace the sample sizes. In the local exploration page, combine property, date, room and booking filters. A January plus summer selection returns no checkouts. Reset the controls to recover the full development sample. Never interpret the separate statistical tables as recalculated for that selection.')
+img('overview','Completed bookings by arrival month','Both properties contribute to the full analysis. Each bar counts completed bookings for one year and month. Filters in the local explorer do not change statistical tests.')
+block('How to explore the case','Open the preparation chapter to trace the sample sizes. In the local exploration page, combine property, date, room and booking filters. A January plus summer selection returns no checkouts. Reset the controls to recover the full set of completed bookings. Never interpret the separate statistical tables as recalculated for that selection.')
 block('A portable review view','When the private booking file is absent, the application uses precomputed property summaries. Readers can compare one characteristic at a time. Groups below 30 bookings are omitted from that view. The model and analytical tables are loaded from saved files. Opening a page never initiates training.')
 block('What the simulator accepts','Choose a property and an arrival between 1 July 2015 and 31 August 2017. The date supplies month and weekday. Enter 0–709 lead days and 1–69 nights. A warning identifies unusual lead ranges and long stays. Year and length do not enter the nightly model.')
 
@@ -412,7 +444,7 @@ note('A change in forecast error is not a change in revenue. Record the comparis
 page('Conclusions and research limits','What drives hotel room pricing?')
 p('At these two properties, the clearest pattern is how the calendar and property interact. The overall city premium masks a summer reversal. Room code, meal package, party composition, segment and advance notice distinguish additional variation among comparable bookings.')
 img('summer','Later monthly rates and the frozen estimator','Each mean covers all eligible positive-rate bookings in that 2017 month. The average shortfall increased from 22.02 in May to 38.00 in August. These comparisons include canceled bookings.')
-block('Why a historical explanation can coexist with poor forecasts','The explanatory model accounts for about 69.7% of observed variation in its development checkouts. The four-input model achieved a test R² of 0.049 on a later, broader population. Mean ADR in May–August rose from 118.87 in 2016 to 137.84 in 2017. That shift can reflect both market conditions and the mix of bookings.')
+block('Explanation and prediction answer different questions',f'Explanatory R² was {final.r2:.2%} within supported completed bookings. The frozen predictor uses fewer inputs and includes cancellations. Its later test dates overlap this retrospective review. No full-period findings informed model selection.')
 block('Next study','Collect offer-time records, refusals, booked capacity, competitor offers, property ratings, holidays and local events. Record commissions, package costs and cancellations. Decide the smallest worthwhile net change before running a pilot. Use another season to compare the frozen benchmark with any revised model.')
 block('What remains unknown','There is no reliable record of what a guest would have bought at a different price. The file spans two properties and a single complete calendar year. Country, location and hotel policy can vary with customer mix. Generalization to another hotel requires local evidence.')
 
@@ -422,22 +454,22 @@ for term,body in [
 ('Null hypothesis','A precise starting claim. For the property comparison it states that the two population means are equal. The alternative allows a difference.'),
 ('P-value','The probability of a statistic at least as extreme as the observed one under the null and test assumptions. It does not give the probability the null is true.'),
 ('Statistical significance','A decision that the p-value meets the chosen threshold, here 5% with family-specific correction. Very small differences can pass in a large sample.'),
-('Practical significance','Whether a change could justify action after costs, risk and uncertainty. A gap of 0.46 without commission data does not settle channel strategy.'),
-('Confidence interval','An estimation procedure that would cover the underlying parameter in 95% of repeated samples under the assumptions. The city D versus A interval runs from 13.18 to 17.60 using the time-sensitive check.'),
-('Effect size','The magnitude of a difference. Hedges’ g uses pooled standard deviation units. The city gap is 14.81 nightly units or roughly 0.34 pooled deviations.'),
+('Practical significance','Whether a change could justify action after costs, risk and uncertainty. A rate gap without commission data does not settle channel strategy.'),
+('Confidence interval','An estimation procedure that would cover the underlying parameter in 95% of repeated samples under the assumptions. See the D versus A intervals in the scenario chart.'),
+('Effect size','The magnitude of a difference. Hedges’ g uses pooled standard deviation units.'),
 ('ANOVA','Analysis of variance asks whether group differences are large compared with variation within groups. Follow-up comparisons identify specific pairs.'),
 ('Interaction','One relationship changes with another characteristic. The resort versus city gap changes by month, so a single annual difference is incomplete.'),
 ('Coefficient and reference category','A coefficient is a fitted change per unit of an input, or a difference from an omitted category. City room D is compared with A within the city property.'),
 ('Residual and homoscedasticity','A residual equals actual minus fitted. Homoscedasticity means stable error spread at different fitted levels. Larger errors at high rates violate this assumption.'),
 ('Standard error','A measure of sampling uncertainty in an estimate. Clustered calculations allow related bookings to share shocks. An interval combines that uncertainty with a reference distribution.'),
-('Degrees of freedom','The independent information available for an estimate or test. A date-clustered comparison uses 549 reference degrees of freedom from 550 dates.')]:
+('Degrees of freedom','The independent information available for an estimate or test. A date-clustered comparison uses one fewer degree of freedom than distinct dates.')]:
     glossary(term,body)
 
 page('Technical glossary','Reading models and forecasts')
 for term,body in [
-('Multicollinearity and VIF','Overlapping inputs can make an individual estimate unstable. Variance inflation factor is 1 / (1 − R²) when the column is regressed on the others. Property VIF reaches 29.55 alongside its interactions. Read combined contrasts.'),
+('Multicollinearity and VIF','Overlapping inputs can make an individual estimate unstable. Variance inflation factor is 1 / (1 − R²) when the column is regressed on the others. Property and its interactions share information. Read combined contrasts.'),
 ('Cook’s distance','A measure of how much the model could move if one row were removed. Screening above 4 divided by the sample size flagged 2,584 observations. The primary fit retains them.'),
-('R² and adjusted R²','R² equals one minus residual squared error divided by total squared deviation from the mean. Adjusted R² penalizes additional coefficients. A high development value cannot guarantee later accuracy.'),
+('R² and adjusted R²','R² equals one minus residual squared error divided by total squared deviation from the mean. Adjusted R² penalizes additional coefficients. A high in-sample value cannot guarantee later accuracy.'),
 ('Regularization','A penalty on model complexity. Ridge penalizes squared coefficients. Lasso uses absolute values and can shrink coefficients to zero. This can reduce sensitivity to noise.'),
 ('Cross-validation','Repeated evaluation on data excluded from each fit. Here each scoring period follows its own training history, allowing a check on seasonal stability.'),
 ('Hyperparameter','A modeling choice set before fitting, such as the nine-leaf limit. Candidates were compared using development windows only.'),
@@ -474,8 +506,8 @@ page('Appendix A','Reproduction and verification')
 p('Use Python 3.13 and the pinned project requirements in a fresh environment. Start from the project root. The local research path requires the approved CSV. The aggregate application can run without individual booking records.')
 table('Execution sequence and checkpoints',['Order','Module or notebook','Expected result'],[
 ['1','src/audit.py','119,390 rows and 32 fields. Check the source fingerprint before rebuilding.'],
-['2','Notebooks 01–03','Define the question, reconcile exclusions and summarize 48,860 development checkouts.'],
-['3','Notebooks 04–05','Check seven primary tests and the 48,850-row adjusted fit.'],
+['2','Notebooks 01–03','Summarize all eligible completed bookings.'],
+['3','Notebooks 04–05','Check the interaction and supported-room regression.'],
 ['4','Notebook 06','Read the frozen experiment when available. A clean research run fits candidates and scores once.'],
 ['5','Notebooks 07–08','Reproduce the two scenarios and six proposed management actions.'],
 ['6','app.py','Verify navigation and compare historical estimates.']], [1.6,4.7,8],'The repository README distinguishes private research replay from aggregate app review. Generated artifacts should be kept together by run.')
@@ -485,7 +517,7 @@ block('Source identity','The reference SHA-256 fingerprint of hotel_bookings.csv
 
 page('Appendix B','Evidence and deployment')
 table('Where to verify each conclusion',['Question','Project evidence'],[
-['Which bookings were excluded?','outputs/tables/cleaning.csv and sensitivity.csv'],
+['Which bookings were excluded?','outputs/tables/cleaning.csv and completed_sensitivity.csv'],
 ['What differs by month?','outputs/tables/arrival_month.csv and phase3/months.csv'],
 ['Which contrasts survive adjustment?','outputs/tables/phase3/hac14.csv and robustness.csv'],
 ['Why choose boosting?','outputs/metrics/phase4/leaderboard.csv and folds.csv'],

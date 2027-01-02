@@ -64,7 +64,7 @@ def prepare(d):
     paid = masks['Positive rate']
     complete = d.reservation_status.eq('Check-Out')
     dev = d.split.eq('train')
-    # No targets from later windows enter exploratory summaries.
+    # Preserve the original training-period audit separately from full-period analysis.
     variants = {'All recorded':dev,'Eligible positive bookings':dev&paid,
                 'Eligible checkouts incl zero':dev&valid&complete,'Primary':dev&keep,
                 'One per pattern':dev&keep&~d.extra_copy,'Adult present':dev&keep&d.adults.gt(0),

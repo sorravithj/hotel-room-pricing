@@ -113,15 +113,15 @@ def exhibits(d):
     return charts
 
 
-def publish(charts,stories):
+def publish(charts,stories,d):
     from plotly.offline import get_plotlyjs
     parts = ['''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hotel Room Pricing | Development sample</title>
+    <title>Hotel Room Pricing | Completed bookings</title>
     <style>body{background:#eff4f5;color:#18334b;font:17px/1.6 system-ui;margin:auto;max-width:990px;padding:3%}
     section,header{background:white;padding:4%;margin:24px auto;border-radius:12px}header{background:#18334b;color:white}
     h1,h2{line-height:1.15}small,a{color:#007974;font-weight:bold}a{margin-right:1em}h1{font-size:2.5em}</style>
     <header>HOTEL ROOM PRICING &nbsp; / &nbsp; STEP 3<h1>When do the two properties change places?</h1>
-    48,860 eligible checkouts · July 2015 – December 2016 · ADR in source units per night.
+    '''+f'{len(d):,} completed bookings · {d.arrival.min():%B %Y} – {d.arrival.max():%B %Y}'+''' · ADR in source units per night.
     Each booking counts once. Hover for detail and double-click to reset zoom.</header>''',
     '<script>'+get_plotlyjs()+'</script>']
     for i,(key,(question,story)) in enumerate(stories.items(),1):

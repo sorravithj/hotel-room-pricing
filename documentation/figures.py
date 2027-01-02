@@ -56,7 +56,15 @@ def forest(frame,name,label,height):
     save(name)
 
 
-def build():
+def build(analysis_only=False):
+    monthly = pd.read_csv(T/'monthly.csv')
+    monthly['date'] = pd.to_datetime(dict(year=monthly.arrival_date_year, month=monthly.arrival_month, day=1))
+    counts = monthly.pivot(index='date',columns='hotel',values='n').fillna(0)
+    counts.index = counts.index.strftime('%b %y')
+    ax = counts.plot.bar(stacked=True, color=[N,G],figsize=(8.4,3.4),width=.8)
+    ax.set(xlabel='',ylabel='Completed bookings',ylim=(0,counts.sum(axis=1).max()*1.26))
+    ax.legend(ncol=2,loc='upper left')
+    save('overview')
     seasonal('seasonal',pd.read_csv(T/'arrival_month.csv').rename(columns={'hotel':'site','mean':'estimate','arrival_month':'month'}))
     seasonal('adjusted',pd.read_csv(F/'profile.csv'))
     a=pd.read_csv(F/'hac14.csv')
@@ -76,6 +84,14 @@ def build():
     bx.plot([-3,3],[-3,3],ls='--',color=N)
     bx.set(xlabel='Normal quantile',ylabel='Scaled residual',title='Normal quantile check')
     save('diagnostics')
+    a=pd.read_csv(T/'lead_band.csv')
+    fig,ax=plt.subplots(figsize=(8.4,2.85))
+    bars=ax.bar(a.lead_band,a['mean'],color=[N,N,G,G,G,N],width=.68)
+    ax.bar_label(bars,fmt='%.1f',padding=3)
+    ax.set(ylabel='Mean ADR',xlabel='Days from entry to arrival',ylim=(0,a['mean'].max()*1.2))
+    save('lead')
+    if analysis_only:
+        return
     a=pd.read_csv(L/'importance.csv').sort_values('mae_increase')
     fig,ax=plt.subplots(figsize=(8.4,2.65))
     ax.grid(False)
@@ -106,12 +122,6 @@ def build():
     ax.legend(ncol=2,loc='upper left')
     ax.set_ylabel('Mean ADR')
     save('summer')
-    a=pd.read_csv(T/'lead_band.csv')
-    fig,ax=plt.subplots(figsize=(8.4,2.85))
-    bars=ax.bar(a.lead_band,a['mean'],color=[N,N,G,G,G,N],width=.68)
-    ax.bar_label(bars,fmt='%.1f',padding=3)
-    ax.set(ylabel='Mean ADR',xlabel='Days from entry to arrival',ylim=(0,120))
-    save('lead')
     print('Figures ready')
 
 

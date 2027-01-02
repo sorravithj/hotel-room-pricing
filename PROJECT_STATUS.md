@@ -6,7 +6,7 @@ All eight notebooks executed in new kernels in an isolated Python 3.13 installat
 
 The public candidate uses the saved model and grouped results. Only the original local app supports combined row filters. Raw and processed booking records, private predictions, credentials and environments are excluded. The distribution history of the supplied combined file remains unresolved. The project-only author identity was approved and set. No remote has been added. No public URL exists yet.
 
-**Next approval** — Publish the reviewed main branch to the public GitHub repository sorravithj/hotel-room-pricing and deploy the aggregate application through Streamlit Community Cloud. Verify both public links before adding them to the README. The release is a historical case study with substantial test underestimation.
+The original model, chronological splits and prediction metrics are frozen. The retrospective analysis includes all eligible completed bookings. See the README for current estimates.
 ## Phase 5 history · approved
 
 The [local review app](http://127.0.0.1:8501/) covers eight chapters. See [review and restart instructions](documentation/LOCAL_REVIEW.md), [Step 7](notebooks/07_price_simulator_validation.ipynb), [Step 8](notebooks/08_business_recommendations.ipynb) and the [decision register](outputs/tables/action_register.csv).
@@ -31,7 +31,7 @@ Next proposed work is the historical simulator, scenario comparison and recommen
 
 Review [Step 4](notebooks/04_statistical_testing.ipynb), [Step 5](notebooks/05_multiple_linear_regression.ipynb) and the offline [tests](outputs/figures/step4.html) and [regression](outputs/figures/step5.html) reports. Added src/inference.py, src/regression.py, src/phase3_books.py, src/phase3_text.py, src/phase3_plots.py, tests/check_phase3.py, 21 tables in outputs/tables/phase3 and models/explanatory_ols.json. The model and generated CSVs are local under existing ignore rules.
 
-**Findings.** In 48,850 supported checkouts the final adjusted R² was 0.69679. August versus January was +30.94 city and +126.96 resort holding modeled characteristics fixed. The returning gap changed from −28.60 to −7.43. Direct versus Online TA was inconclusive. Family comparisons depend on party size and overlap. The 2017 files were not used.
+**Findings.** See the [current regression](outputs/tables/phase3/model_comparison.csv) and [adjusted differences](outputs/tables/phase3/hac14.csv).
 
 **Reproduce** after Step 2 with the project Python from the root.
 
@@ -42,18 +42,18 @@ Review [Step 4](notebooks/04_statistical_testing.ipynb), [Step 5](notebooks/05_m
 
 The first command rebuilds the two notebooks from source templates and replaces generated Phase 3 outputs. Each ran in a fresh kernel. Twelve cells and ten charts passed structural checks. The second command independently verified multiple testing, contrasts, model reload, fit and uncertainty. Offline scripts passed syntax checks only. Local kernel transport and Windows event-loop warnings did not prevent completion.
 
-**Open issues.** Daily errors are correlated. Flexible OLS still shows residual curvature, unequal spread and eight negative fitted rates. Use this model for explanation only. No minimum commercially relevant ADR difference is known. After approval, benchmark recorded-rate prediction with train-only preprocessing, check label maturity and assess seasonal shift before the single final evaluation. Earlier publication restrictions remain in force.
+**Open issues.** Daily errors remain correlated. Check diagnostics.csv for negative fitted values, variance and curvature. Use the regression for explanation only.
 ## Phase 2 history · approved
 
 Executed [Step 1](notebooks/01_business_problem.ipynb), [Step 2](notebooks/02_data_preparation.ipynb) and [Step 3](notebooks/03_exploratory_data_analysis.ipynb) in separate kernels. See the [interactive report](outputs/figures/pricing.html), [feature guide](documentation/FEATURES.md), [ledger](outputs/tables/cleaning.csv) and [sensitivity table](outputs/tables/sensitivity.csv).
 
 Created src/prepare.py, src/explore.py, src/stories.py, src/notebooks.py, tests/check_phase2.py, six local Parquet exports and 22 aggregate CSV tables. Tables remain locally reproducible under the current Git ignore rules.
 
-From 119,390 records, 117,395 qualify for positive recorded-rate prediction and 73,388 for completed-stay analysis. The 48,860 development stays average 96.97 with median 89.75. In January 2016 city ADR averaged 77.91 against resort 47.02. August reversed the order at 123.43 against 189.47. These are unadjusted comparisons.
+Across **73,388 eligible completed bookings**, mean ADR was 102.38 and median ADR was 94.50.
 
 Automated checks passed for 18 executed cells, 12 saved plots, 10 offline exhibits, date separation, cohort identity, aggregate reconstruction and correlation matrices. Browser interactions were not manually tested. Local Jupyter emitted Windows event-loop and transport warnings without cell failures.
 
-Next decision requested for Steps 4–5. Test property-by-month differences first, then within-property room contrasts, party composition and returning guest comparisons. Use the development sample while protecting later rates. Keep practical significance in source units until a management threshold is supplied. Initial-quote limitations, redistribution history and Git identity remain open.
+Apply the existing room support screen only to room comparisons and regression.
 ## Phase 1 history · approved
 Local main branch initialized. No commit, remote publication or deployment. Git identity remains unset pending confirmation. GitHub CLI verified sorravithj over HTTPS. Python 3.13.1, pandas 3.1.2 and Streamlit 1.69.0 available. Installed notebook and modeling packages in .venv. Imports and pip check passed. No notebook execution claimed.
 

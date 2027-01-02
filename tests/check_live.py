@@ -53,8 +53,13 @@ def metrics(nodes):
 
 
 _,nodes=run()
-assert metrics(nodes) == ['119,390','73,388','89.75','36.84']
-assert all(value in str(nodes) for value in ['126.96','30.94','27.99'])
+import pandas as pd
+tables=Path(__file__).resolve().parents[1]/'outputs/tables'
+stats=pd.read_csv(tables/'distribution.csv',index_col=0).adr
+count=f"{stats['count']:,.0f}"
+assert metrics(nodes) == ['119,390',count,f"{stats['50%']:.2f}",'36.84']
+gaps=pd.read_csv(tables/'phase3/hac14.csv').set_index('scenario').estimate
+assert all(f'{gaps[k]:.2f}' in str(nodes) for k in ['City Aug vs Jan','Resort Aug vs Jan'])
 run(page='preparation')
 _,nodes=run(widget_state={'dictionary':'lead time'})
 assert any(n.get('data',{}).get('row_count')==1 for n in nodes)
@@ -63,9 +68,9 @@ for k,node in keys.items():
     if not k.startswith('filter_'):
         continue
     _,nodes=run(widget_state={k:node['props']['options'][1]})
-    assert metrics(nodes)[0]!='48,860'
+    assert metrics(nodes)[0]!=count
     _,nodes=run(trigger={'key':'reset'})
-    assert metrics(nodes)[0]=='48,860'
+    assert metrics(nodes)[0]==count
 _,nodes=run(widget_state={'filter_arrival_month':'Jan','filter_season':'Summer'})
 assert 'No checkouts' in str(nodes)
 run(trigger={'key':'reset'})

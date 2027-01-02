@@ -5,7 +5,7 @@ from src.streamlit_helpers import evaluation, fit, seasonal
 
 st.title('What should the revenue team do first?',anchor=False)
 st.write('**Start with separate seasonal reviews.** '+seasonal()+' '+bias_text(evaluation()['overall'][0]['bias']))
-st.caption(f"Adjusted comparisons use {fit().n:,.0f} checkouts and 95% intervals allowing 14 daily lags. Prediction evidence uses {evaluation()['overall'][0]['n']:,} later bookings. All differences use source rate units.")
+st.caption(f"Adjusted comparisons use {fit().n:,.0f} checkouts and 95% intervals allowing 14 daily lags. The separately frozen prediction study uses {evaluation()['overall'][0]['n']:,} test bookings. All differences use source rate units.")
 for j,r in actions().iterrows():
     with st.expander(f"0{j+1}   ·   {r['Area']}",expanded=j==0):
         st.markdown('**'+r.Issue+'**')
