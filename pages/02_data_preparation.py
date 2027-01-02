@@ -41,7 +41,7 @@ st.table({
         f"**{ledger['after'].iloc[-1]:,}**",
     ],
 }, hide_index=True, alt='Bookings removed at each cleaning step and total completed bookings remaining.')
-with st.expander('Missing values and quality flags',expanded=True):
+with st.expander('Missing values and duplicate records',expanded=True):
     counts = audit['counts']
     total = audit['shape'][0]
     st.markdown('**Missing values**')
@@ -65,10 +65,6 @@ with st.expander('Missing values and quality flags',expanded=True):
     st.write(
         f"There are {counts['extra_exact_copies'][0]:,} additional records with identical booking details. "
         "These records are retained because group reservations may have identical dates, room types, prices and guest counts."
-    )
-    st.caption(
-        f"Zero-night stays · {counts['zero_nights'][0]:,}. Zero ADR · {counts['zero_adr'][0]:,}. "
-        f"Negative ADR · {counts['negative_adr'][0]:,}. Quality flags may overlap. Maximum ADR · {audit['adr']['max']:,.2f}."
     )
 with st.expander('Feature engineering and dataset splitting'):
     st.markdown('**1. Feature engineering**')
