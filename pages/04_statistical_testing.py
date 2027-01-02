@@ -1,5 +1,6 @@
 import streamlit as st
-from src.streamlit_helpers import M, P3, file, forest, kpis, probs, scope, table
+from src.completed_bookings import scope
+from src.streamlit_helpers import M, P3, file, forest, kpis, probs, table
 
 
 st.title('Does the property gap persist all year?',anchor=False)

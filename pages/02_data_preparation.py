@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
-from src.preparation_tables import FEATURES, dataset_splits, model_inputs
+from src.completed_bookings import dataset_splits
+from src.preparation_tables import FEATURES, model_inputs
 from src.streamlit_helpers import cohort, file, kpis, table
 
 

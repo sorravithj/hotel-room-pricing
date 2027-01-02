@@ -9,6 +9,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import streamlit_helpers as ui
+from src.completed_bookings import completed_summary, dataset_splits
 from src.advice import bias_text
 
 assert 'underestimated' in bias_text(-1)
@@ -17,7 +18,10 @@ assert 'zero' in bias_text(0)
 assert 'February' in ui.leaders(pd.Series([-1, 1], index=[1, 2]))
 assert 'no months' in ui.leaders(pd.Series([0, -1], index=[1, 2]))
 assert ui.cohort()[2] == 73388
-assert ui.completed_summary()[2] == ui.cohort()[2]
+assert completed_summary()[2] == ui.cohort()[2]
+local = dataset_splits()
+with patch('src.completed_bookings.ROOT', Path('missing')):
+    assert local == dataset_splits()
 assert round(ui.evaluation()['overall'][0]['mae'], 2) == 36.84
 assert ui.fit().n == ui.file(ui.P3+'robustness.csv').iloc[0].n
 gaps = ui.file(ui.P3+'hac14.csv').set_index('scenario').estimate

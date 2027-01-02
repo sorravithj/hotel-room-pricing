@@ -1,8 +1,7 @@
-"""Display metadata and split summaries for the Data Preparation page."""
+"""Display metadata for the Data Preparation page."""
 import pandas as pd
-import streamlit as st
 
-from src.streamlit_helpers import P4, ROOT, COMPLETED, completed_summary, file, version
+from src.streamlit_helpers import P4, file
 
 
 FEATURES = {
@@ -36,40 +35,3 @@ def model_inputs():
         else:
             rows.append((field.replace('_', ' ').capitalize(), '—', '—'))
     return pd.DataFrame(rows, columns=['Input variable', 'Description', 'Example'])
-
-
-@st.cache_data(show_spinner=False, max_entries=8)
-def _arrival_summary(path, stamp):
-    arrivals = pd.read_parquet(ROOT / path, columns=['arrival'])['arrival']
-    return arrivals.min(), arrivals.max(), len(arrivals)
-
-
-def _published_splits():
-    # Cloud deployments contain aggregate outputs only.
-    counts = file('outputs/tables/split_counts.csv').set_index('split')
-    eligible = counts['primary'] + counts['other_positive']
-    start, end = map(pd.Timestamp, file('outputs/metrics/audit.json')['dates']['arrival'])
-    window = file(P4 + 'windows.csv').set_index('fold').loc['validation']
-    validation = pd.Timestamp(window.first_score)
-    train_end = validation - pd.Timedelta(days=1)
-    return [
-        completed_summary(),
-        (start, train_end, eligible['train']),
-        (validation, pd.Timestamp(window.last_score), eligible['validation']),
-        (pd.Timestamp(file(P4 + 'selection.json')['cutoff']), end, eligible['test']),
-    ]
-
-
-def dataset_splits():
-    paths = [COMPLETED] + [f'data/processed/prediction_{s}.parquet' for s in ('train', 'validation', 'test')]
-    summaries = _published_splits()
-    for i, path in enumerate(paths):
-        if (ROOT / path).is_file():
-            summaries[i] = _arrival_summary(path, version(path))
-    return {
-        'Dataset': ['Completed bookings', 'Training set', 'Validation set', 'Testing set'],
-        'Arrival period': [f'{start:%b %Y} – {end:%b %Y}' for start, end, _ in summaries],
-        'Number of bookings': [f'{count:,}' for _, _, count in summaries],
-        'Purpose': ['EDA and statistical analysis', 'Train machine learning models',
-                    'Compare, tune and select the best model', 'Evaluate the final model on unseen data'],
-    }

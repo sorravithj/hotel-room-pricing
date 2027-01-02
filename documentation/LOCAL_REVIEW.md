@@ -110,7 +110,7 @@ test = evaluation()['overall'][0]
 
 `pages/02_data_preparation.py` · app.py line 8 · `notebooks/02_data_preparation.ipynb`
 
-Notebook 02 verifies saved preparation outputs and writes completed_sensitivity.csv. The page reads the audit, cleaning ledger, dictionary and split information through src/preparation_tables.py and src/streamlit_helpers.py.
+Notebook 02 verifies saved preparation outputs and writes completed_sensitivity.csv. The page reads the audit, cleaning ledger, dictionary and split information through src/completed_bookings.py, src/preparation_tables.py and src/streamlit_helpers.py.
 
 - `src/streamlit_helpers.py` → P4 (L18), cohort (L6), file (L9), kpis (L7), scope (L19), table (L10)
 
@@ -122,7 +122,7 @@ subset=dictionary[dictionary[['field','label','definition']].apply(lambda c:c.st
 
 `pages/03_exploratory_data_analysis.py` · app.py line 9 · `notebooks/03_exploratory_data_analysis.ipynb`
 
-Notebook 03 uses src/explore.py for summaries and exhibits. Scope labels stay fixed. patterns reads data/processed/explanatory_all.parquet from prepare when present. Filters recompute cards, monthly lines, bars and a histogram. Reset clears the mask. Otherwise outputs/metrics/phase6/explorer.json from src/public_summary.py supplies grouped bars and a table for the chosen property and field.
+Notebook 03 uses src/explore.py for summaries and exhibits. src/completed_bookings.py supplies the full-period scope, split summaries and cached explorer data. patterns reads data/processed/explanatory_all.parquet from prepare when present. Filters recompute cards, monthly lines, bars and a histogram. Reset clears the mask. Otherwise outputs/metrics/phase6/explorer.json from src/public_summary.py supplies grouped bars and a table for the chosen property and field.
 
 - `src/rate_estimate.py` → ROOT (L22)
 - `src/streamlit_helpers.py` → M (L30), SEA (L31), chart (L34), file (L23), kpis (L55), lines (L60), observations (L39), scope (L21), table (L36)

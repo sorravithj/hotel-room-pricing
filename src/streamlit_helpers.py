@@ -14,9 +14,6 @@ P3='outputs/tables/phase3/'
 P4='outputs/metrics/phase4/'
 SUMMARY='outputs/metrics/phase5/display.json'
 
-COMPLETED = 'data/processed/explanatory_all.parquet'
-
-
 def version(path):
     stat = (ROOT / path).stat()
     return stat.st_mtime_ns, stat.st_size
@@ -34,21 +31,6 @@ def _read(path, stamp):
     return pd.read_csv(p)
 
 
-
-def observations():
-    data = _observations(version(COMPLETED))
-    if len(data) != completed_summary()[2]:
-        raise ValueError('Completed bookings and arrival_month_all.csv disagree.')
-    return data
-
-
-@st.cache_data(show_spinner=False, max_entries=2)
-def _observations(stamp):
-    fields=['hotel','arrival_date_year','arrival_month','season','reserved_room_type','market_segment',
-            'customer_type','lead_band','stay_band','adr','guests','is_repeated_guest','meal_group','weekend_band']
-    return pd.read_parquet(ROOT / COMPLETED, columns=fields)
-
-
 def model():
     return _model(version('models/adr_pipeline.joblib'), version(P4+'selection.json'))
 
@@ -56,16 +38,6 @@ def model():
 @st.cache_resource(show_spinner='Opening the saved prediction pipeline…', max_entries=1)
 def _model(artifact_stamp, selection_stamp):
     return load_model()
-
-
-def completed_summary():
-    g = file('outputs/tables/arrival_month_all.csv')
-    return pd.Timestamp(g.first_arrival.min()), pd.Timestamp(g.last_arrival.max()), int(g.n.sum())
-
-
-def scope():
-    start, end, count = completed_summary()
-    return f'{count:,} completed bookings · {start:%B %Y}–{end:%B %Y}'
 
 
 def cohort():

@@ -1,6 +1,7 @@
 import streamlit as st
 import plotly.graph_objects as go
-from src.streamlit_helpers import P3, chart, completed_summary, file, fit, forest, kpis, lines, probs, seasonal, table
+from src.completed_bookings import completed_summary
+from src.streamlit_helpers import P3, chart, file, fit, forest, kpis, lines, probs, seasonal, table
 
 
 st.title('Which differences survive adjustment?',anchor=False)

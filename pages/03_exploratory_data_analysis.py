@@ -3,7 +3,8 @@ import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
 from src.rate_estimate import ROOT
-from src.streamlit_helpers import COMPLETED, M, SEA, chart, file, kpis, lines, observations, scope, table
+from src.completed_bookings import COMPLETED, observations, scope
+from src.streamlit_helpers import M, SEA, chart, file, kpis, lines, table
 
 
 FILTERS={'hotel':'Hotel type','arrival_date_year':'Arrival year','arrival_month':'Arrival month','season':'Season',
