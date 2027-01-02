@@ -1,5 +1,7 @@
+import pandas as pd
 import streamlit as st
-from src.streamlit_helpers import P4, cohort, file, kpis, scope, table
+from src.preparation_tables import FEATURES, dataset_splits, model_inputs
+from src.streamlit_helpers import cohort, file, kpis, table
 
 
 st.title('Which bookings belong in the comparison?',anchor=False)
@@ -55,15 +57,25 @@ with st.expander('Missing values and quality flags',expanded=True):
         f"Zero-night stays · {counts['zero_nights'][0]:,}. Zero ADR · {counts['zero_adr'][0]:,}. "
         f"Negative ADR · {counts['negative_adr'][0]:,}. Quality flags may overlap. Maximum ADR · {audit['adr']['max']:,.2f}."
     )
-with st.expander('Feature engineering and time boundaries'):
-    st.write('Nights combine weekday and weekend nights. Weekend share divides weekend nights by positive stay length. Guests include adults, children and babies. The family flag marks any children or babies. Estimated entry subtracts lead days from arrival.')
-    window = file(P4+'windows.csv').set_index('fold').loc['validation']
-    st.write(f"{scope()}. Validation runs from {window.first_score} to {window.last_score}. Test arrivals start {file(P4+'selection.json')['cutoff']}. Final status date approximates label availability. Model inputs · {', '.join(file(P4+'selection.json')['features'])}.")
-    table(file('outputs/tables/sensitivity.csv').rename(columns={'Unnamed: 0':'Sample'}).round(2),'Compare the primary cohort with one row per pattern and other sensitivity checks.')
+with st.expander('Feature engineering and dataset splitting'):
+    st.markdown('**1. Feature engineering**')
+    st.write('New variables are created from existing columns to support statistical analysis and machine learning.')
+    features = pd.DataFrame(FEATURES.values(), columns=['New variable', 'Calculation or definition', 'Example'])
+    st.table(features, hide_index=True, alt='How booking details are combined to create new variables.')
+
+    st.markdown('**2. Dataset splitting**')
+    st.table(dataset_splits(), hide_index=True, alt='Arrival periods, booking counts and purpose of each dataset.')
+    st.write('Statistical analysis uses historical completed bookings, while machine learning includes all eligible bookings, including cancellations and no-shows.')
+    st.write('We use the final reservation status date to estimate when the recorded ADR became available for model training.')
+
+    st.markdown('**3. Machine learning inputs**')
+    inputs = model_inputs()
+    st.write(f'The model uses {len(inputs):,} input variables to estimate ADR.')
+    st.table(inputs, hide_index=True, alt='Booking details used by the model to estimate ADR.')
 st.subheader('Data dictionary',anchor=False)
 dictionary=file('data/data_dictionary.csv')
 query=st.text_input('Search names or definitions',key='dictionary',placeholder='Try lead time')
 subset=dictionary[dictionary[['field','label','definition']].apply(lambda c:c.str.contains(query.strip(),case=False,regex=False)).any(axis=1)]
 st.caption(f'{len(subset)} of {len(dictionary)} fields · Scroll across for analytical roles and timing.')
 table(subset,'Source field definitions, missing percentages and analytical roles.',340)
-st.write('The next chapter restricts every chart to the selected development checkouts.')
+st.write('The next chapter uses historical completed bookings for every chart.')
