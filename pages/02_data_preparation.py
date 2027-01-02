@@ -4,10 +4,23 @@ from src.preparation_tables import FEATURES, dataset_splits, model_inputs
 from src.streamlit_helpers import cohort, file, kpis, table
 
 
-st.title('Which bookings belong in the comparison?',anchor=False)
+st.title('Data Preparation', anchor=False)
+st.write('Cleaning, transforming and preparing hotel booking data for statistical analysis and machine learning.')
 audit, positive, eligible = cohort()
-kpis(('Source rows',f"{audit['shape'][0]:,}"),('Positive-rate bookings',f"{positive:,}"),('Eligible checkouts',f"{eligible:,}"))
-st.write('Use eligible checkouts to study completed stays. Keep eligible cancellations for estimating recorded rates so future cancellation status cannot select the model population.')
+st.html("""
+<style>
+[data-testid="stMetricLabel"] p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+</style>
+""")
+kpis(
+    ('Total bookings', f"{audit['shape'][0]:,}"),
+    ('Positive-rate bookings with cancellations', f"{positive:,}"),
+    ('Completed bookings without cancellations', f"{eligible:,}"),
+)
+st.write('Use completed bookings for statistical analysis and include eligible cancellations in machine learning because future cancellation status is unknown at the time of prediction.')
 ledger=file('outputs/tables/cleaning.csv')
 rule_labels = {
     'Positive nights': 'Zero-night stays',
