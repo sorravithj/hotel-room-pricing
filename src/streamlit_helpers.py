@@ -102,8 +102,8 @@ def seasonal():
     gaps = file(P3+'hac14.csv').set_index('scenario').estimate
 
     return (
-        f"**Resort Hotel:** August is {gaps['Resort Aug vs Jan']:.2f} more expensive than January. "
-        f"**City Hotel:** August is {gaps['City Aug vs Jan']:.2f} more expensive than January."
+        f"the resort hotel in August is {gaps['Resort Aug vs Jan']:.2f} more expensive than January and "
+        f"the city hotel in August is {gaps['City Aug vs Jan']:.2f} more expensive than January."
     )
 
 

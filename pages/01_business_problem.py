@@ -10,8 +10,11 @@ st.write('Uncovering the Drivers of Hotel Room Pricing Through Statistical Analy
 st.image((ROOT/'assets/horizon.svg').read_text(encoding='utf-8-sig'),width='stretch',alt='')
 st.subheader('What drives hotel room pricing?',anchor=False)
 st.write('How do property, month and booking mix affect comparisons? Can those patterns estimate later rates?')
+
+#cohort() loads the data, the three variables store the returned results, and kpis() displays them.
 audit, positive, eligible = cohort()
 test = evaluation()['overall'][0]
+
 g = file('outputs/tables/arrival_month_all.csv').rename(
     columns={'hotel':'site','arrival_month':'month','mean':'estimate'})
 if g.n.sum() != eligible:
@@ -32,7 +35,19 @@ lines(g, 'Mean ADR by arrival month for completed bookings',
 
 st.subheader('Executive summary',anchor=False)
 st.caption('Adjusted regression comparisons for season, room type and guest count · '+scope()+'.')
-st.write('**Season by property.** '+seasonal()+' These comparisons describe the observed properties only.')
+
+st.write('**Season affects price:** '+seasonal()+' These comparisons describe the observed properties only.')
+
 gaps = file(P3+'hac14.csv').set_index('scenario').estimate
-st.write(f"**Booking mix.** Adjusted city D minus A · {gaps['City D vs A']:+.2f}. Three versus two guests · {gaps['Three vs two guests']:+.2f}.")
-st.write('**Later arrivals.** '+bias_text(test['bias']))
+
+st.write(
+    "**Room type and number of guests also affect prices:** "
+    f"room D costs {gaps['City D vs A']:.2f} more than room A at the City Hotel. "
+    f"A booking for three guests costs {gaps['Three vs two guests']:.2f} more than one for two guests."
+)
+
+st.write(
+    "**Model performance:** "
+    f"The model underpredicted room rates for May–August 2017 "
+    f"with a mean absolute error (MAE) of {test['mae']:.2f} units."
+)
